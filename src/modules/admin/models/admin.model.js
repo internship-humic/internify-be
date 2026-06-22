@@ -30,9 +30,9 @@ const createAdminModel = joi.object().keys({
     'any.required': 'Password wajib diisi.',
   }),
 
-  role: joi.string().valid('admin').default('admin').messages({
+  role: joi.string().valid('admin', 'mentor').default('mentor').messages({
     'string.base': 'Role harus berupa teks.',
-    'any.only': 'Role hanya boleh "admin".',
+    'any.only': 'Role hanya boleh "admin" atau "mentor".',
   }),
 
   signature: joi.string().optional().allow('', null).messages({

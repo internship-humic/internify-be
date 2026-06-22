@@ -74,6 +74,10 @@ class ProjectRepository {
       };
     }
 
+    if (actor?.role === "mentor") {
+      where.id_admin = parseInt(actor.id);
+    }
+
     return prisma.project.findMany({
       where,
       orderBy: {

@@ -1,49 +1,66 @@
-const lamaranMagangRepository = require('../repositories/lamaranMagang.repository');
-const mahasiswaRepository = require('../../mahasiswa/repositories/mahasiswa.repository');
-const lowonganMagangRepository = require('../../lowonganMagang/repositories/lowonganMagang.repository');
-const batchRepository = require('../../batch/repositories/batch.repository');
-const bcrypt = require('bcrypt');
-const prisma = require('../../../helpers/db/db_connection');
-const crypto = require('crypto');
-const imageUploadHelper = require('../../../helpers/utils/imageUpload.helper');
-const { sendConfirmationEmail, sendStatusEmail } = require('../helpers/email.helper');
-const ExcelJS = require('exceljs');
-const path = require('path');
-const { deleteFileIfExists } = require('../../../helpers/utils/fileHelper');
-const { data, error, paginationData } = require('../../../helpers/utils/wrapper');
-const { NotFoundError, ConflictError } = require('../../../helpers/error');
+const lamaranMagangRepository = require("../repositories/lamaranMagang.repository");
+const mahasiswaRepository = require("../../mahasiswa/repositories/mahasiswa.repository");
+const lowonganMagangRepository = require("../../lowonganMagang/repositories/lowonganMagang.repository");
+const batchRepository = require("../../batch/repositories/batch.repository");
+const bcrypt = require("bcrypt");
+const prisma = require("../../../helpers/db/db_connection");
+const crypto = require("crypto");
+const imageUploadHelper = require("../../../helpers/utils/imageUpload.helper");
+const {
+  sendConfirmationEmail,
+  sendStatusEmail,
+} = require("../helpers/email.helper");
+const ExcelJS = require("exceljs");
+const path = require("path");
+const { deleteFileIfExists } = require("../../../helpers/utils/fileHelper");
+const {
+  data,
+  error,
+  paginationData,
+} = require("../../../helpers/utils/wrapper");
+const { NotFoundError, ConflictError } = require("../../../helpers/error");
 
 class LamaranMagangService {
-  async createLamaranMagang(id_lowongan_magang, mahasiswaFormData, uploadedFiles) {
+  async createLamaranMagang(
+    id_lowongan_magang,
+    mahasiswaFormData,
+    uploadedFiles,
+  ) {
     try {
-      const lowonganMagang = await lowonganMagangRepository.findById(id_lowongan_magang);
+      const lowonganMagang =
+        await lowonganMagangRepository.findById(id_lowongan_magang);
 
       if (!lowonganMagang) {
-        return error(new NotFoundError('Lowongan Magang Tidak Ditemukan'));
+        return error(new NotFoundError("Lowongan Magang Tidak Ditemukan"));
       }
 
       const batchId = lowonganMagang.batch?.id || null;
 
-      const existingMahasiswa = await mahasiswaRepository.findByEmail(mahasiswaFormData.email);
+      const existingMahasiswa = await mahasiswaRepository.findByEmail(
+        mahasiswaFormData.email,
+      );
 
       if (existingMahasiswa) {
-
-        const existingLamaran = await lamaranMagangRepository.findAnyLamaranByMahasiswa(
-          existingMahasiswa.id
-        );
+        const existingLamaran =
+          await lamaranMagangRepository.findAnyLamaranByMahasiswa(
+            existingMahasiswa.id,
+          );
 
         if (existingLamaran) {
-          const posisiYangSudahDilamar = existingLamaran.lowongan_magang?.posisi || 'posisi tertentu';
-          return error(new ConflictError(
-            `Anda sudah pernah melamar untuk posisi ${posisiYangSudahDilamar}. Setiap pengguna hanya dapat melamar satu posisi.`
-          ));
+          const posisiYangSudahDilamar =
+            existingLamaran.lowongan_magang?.posisi || "posisi tertentu";
+          return error(
+            new ConflictError(
+              `Anda sudah pernah melamar untuk posisi ${posisiYangSudahDilamar}. Setiap pengguna hanya dapat melamar satu posisi.`,
+            ),
+          );
         }
 
         const lamaranData = {
           id_mahasiswa: existingMahasiswa.id,
           id_lowongan_magang,
           batch: batchId,
-          status: 'diproses',
+          status: "diproses",
         };
 
         await lamaranMagangRepository.create(lamaranData);
@@ -52,12 +69,14 @@ class LamaranMagangService {
           id_mahasiswa: existingMahasiswa.id,
           id_lowongan_magang,
           batch: batchId,
-          status: 'diproses',
+          status: "diproses",
         });
       }
 
       const cv_path = imageUploadHelper.uploadCV(uploadedFiles.cv);
-      const portofolio_path = imageUploadHelper.uploadPortofolio(uploadedFiles.portofolio);
+      const portofolio_path = imageUploadHelper.uploadPortofolio(
+        uploadedFiles.portofolio,
+      );
 
       const namaBelakangFinal = mahasiswaFormData.nama_belakang?.trim() || null;
 
@@ -71,7 +90,7 @@ class LamaranMagangService {
         negara: mahasiswaFormData.negara,
         motivasi: mahasiswaFormData.motivasi,
         relevant_skills: mahasiswaFormData.relevant_skills,
-        role: 'student',
+        role: "student",
         cv_path,
         portofolio_path,
       };
@@ -83,7 +102,7 @@ class LamaranMagangService {
         id_mahasiswa,
         id_lowongan_magang,
         batch: batchId,
-        status: 'diproses',
+        status: "diproses",
       };
 
       await lamaranMagangRepository.create(lamaranData);
@@ -94,7 +113,7 @@ class LamaranMagangService {
         id_mahasiswa,
         id_lowongan_magang,
         batch: batchId,
-        status: 'diproses',
+        status: "diproses",
       });
     } catch (err) {
       return error(err);
@@ -103,13 +122,37 @@ class LamaranMagangService {
 
   async getAllLamaranMagang(query = {}) {
     try {
-      const { page = 1, limit = 10, posisi, status, universitas, id_lowongan } = query;
+      const {
+        page = 1,
+        limit = 10,
+        posisi,
+        status,
+        universitas,
+        id_lowongan,
+      } = query;
       const offset = (page - 1) * limit;
-      const lamaranList = await lamaranMagangRepository.findAll({ offset, limit, status, posisi, universitas, id_lowongan });
-      const total = await lamaranMagangRepository.countAllLamaran({ status, posisi, universitas, id_lowongan });
+      const lamaranList = await lamaranMagangRepository.findAll({
+        offset,
+        limit,
+        status,
+        posisi,
+        universitas,
+        id_lowongan,
+      });
+      const total = await lamaranMagangRepository.countAllLamaran({
+        status,
+        posisi,
+        universitas,
+        id_lowongan,
+      });
 
       const totalPages = Math.ceil(total / limit);
-      const meta = { page: Number(page), limit: Number(limit), total, totalPages };
+      const meta = {
+        page: Number(page),
+        limit: Number(limit),
+        total,
+        totalPages,
+      };
       return paginationData(lamaranList, meta);
     } catch (err) {
       return error(err);
@@ -121,7 +164,7 @@ class LamaranMagangService {
       const lamaran = await lamaranMagangRepository.findById(id_lamaran_magang);
 
       if (!lamaran) {
-        return error(new NotFoundError('Lamaran Magang Tidak Ditemukan'));
+        return error(new NotFoundError("Lamaran Magang Tidak Ditemukan"));
       }
 
       return data(lamaran);
@@ -135,7 +178,7 @@ class LamaranMagangService {
       const lamaran = await lamaranMagangRepository.findDetailById(id_lamaran);
 
       if (!lamaran) {
-        return error(new NotFoundError('Lamaran Magang Tidak Ditemukan'));
+        return error(new NotFoundError("Lamaran Magang Tidak Ditemukan"));
       }
 
       return data(lamaran);
@@ -152,26 +195,29 @@ class LamaranMagangService {
         return checkResult;
       }
 
-      const result = await lamaranMagangRepository.updateStatus(id_lamaran_magang, status);
+      const result = await lamaranMagangRepository.updateStatus(
+        id_lamaran_magang,
+        status,
+      );
 
       let generatedPassword = null;
-      if (status === 'diterima') {
+      if (status === "diterima") {
         const existingUser = await prisma.user.findFirst({
           where: {
             OR: [
               { id_mahasiswa: checkResult.data.id_mahasiswa },
               { id_lamaran_magang: parseInt(id_lamaran_magang) },
-              { email: checkResult.data.mahasiswa.email }
-            ]
-          }
+              { email: checkResult.data.mahasiswa.email },
+            ],
+          },
         });
 
         // Akan dibuat akunnya ketika sudah ACC ama mentor dengan password yang random [Rafi 08/06/2026 16:05]
         if (!existingUser) {
-          generatedPassword = crypto.randomBytes(4).toString('hex');
+          generatedPassword = crypto.randomBytes(4).toString("hex");
           const hashedPassword = await bcrypt.hash(generatedPassword, 10);
 
-          const fullName = `${checkResult.data.mahasiswa.nama_depan}${checkResult.data.mahasiswa.nama_belakang ? ' ' + checkResult.data.mahasiswa.nama_belakang : ''}`;
+          const fullName = `${checkResult.data.mahasiswa.nama_depan}${checkResult.data.mahasiswa.nama_belakang ? " " + checkResult.data.mahasiswa.nama_belakang : ""}`;
 
           await prisma.user.create({
             data: {
@@ -180,9 +226,9 @@ class LamaranMagangService {
               full_name: fullName,
               email: checkResult.data.mahasiswa.email,
               password: hashedPassword,
-              role: 'intern',
-              is_active: true
-            }
+              role: "intern",
+              is_active: true,
+            },
           });
         }
       }
@@ -226,29 +272,31 @@ class LamaranMagangService {
       const lamaranList = await lamaranMagangRepository.findAll({});
 
       if (!lamaranList || lamaranList.length === 0) {
-        return error(new NotFoundError("Tidak ada data lamaran untuk diekspor"));
+        return error(
+          new NotFoundError("Tidak ada data lamaran untuk diekspor"),
+        );
       }
 
       const workbook = new ExcelJS.Workbook();
-      const worksheet = workbook.addWorksheet('Lamaran Magang');
+      const worksheet = workbook.addWorksheet("Lamaran Magang");
 
       worksheet.columns = [
-        { header: 'ID', key: 'id', width: 10 },
-        { header: 'Nama Depan', key: 'nama_depan', width: 20 },
-        { header: 'Nama Belakang', key: 'nama_belakang', width: 20 },
-        { header: 'Posisi', key: 'posisi', width: 25 },
-        { header: 'Kelompok Peminatan', key: 'kelompok_peminatan', width: 25 },
-        { header: 'Status', key: 'status', width: 15 },
-        { header: 'Tanggal Dibuat', key: 'created_at', width: 20 },
+        { header: "ID", key: "id", width: 10 },
+        { header: "Nama Depan", key: "nama_depan", width: 20 },
+        { header: "Nama Belakang", key: "nama_belakang", width: 20 },
+        { header: "Posisi", key: "posisi", width: 25 },
+        { header: "Kelompok Peminatan", key: "kelompok_peminatan", width: 25 },
+        { header: "Status", key: "status", width: 15 },
+        { header: "Tanggal Dibuat", key: "created_at", width: 20 },
       ];
 
       lamaranList.forEach((lamaran) => {
         worksheet.addRow({
           id: lamaran.id,
-          nama_depan: lamaran.mahasiswa?.nama_depan || '',
-          nama_belakang: lamaran.mahasiswa?.nama_belakang || '',
-          posisi: lamaran.lowongan_magang?.posisi || '',
-          kelompok_peminatan: lamaran.lowongan_magang?.kelompok_peminatan || '',
+          nama_depan: lamaran.mahasiswa?.nama_depan || "",
+          nama_belakang: lamaran.mahasiswa?.nama_belakang || "",
+          posisi: lamaran.lowongan_magang?.posisi || "",
+          kelompok_peminatan: lamaran.lowongan_magang?.kelompok_peminatan || "",
           status: lamaran.status,
           created_at: lamaran.created_at,
         });
@@ -256,9 +304,9 @@ class LamaranMagangService {
 
       worksheet.getRow(1).font = { bold: true };
       worksheet.getRow(1).fill = {
-        type: 'pattern',
-        pattern: 'solid',
-        fgColor: { argb: 'FFD3D3D3' },
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "FFD3D3D3" },
       };
 
       return data(workbook);
@@ -270,15 +318,22 @@ class LamaranMagangService {
   async getDashboardStatistics(query) {
     try {
       const batch = await batchRepository.getBatchById(query.batch);
-      const batchDisplay = batch ? batch.batch_number : 'Data Seluruh Batch';
+      const batchDisplay = batch ? batch.batch_number : "Data Seluruh Batch";
       const stats = await lamaranMagangRepository.getStatistics({ query });
 
-      const acceptanceRate = stats.total > 0 ? ((stats.diterima / stats.total) * 100).toFixed(1) : 0;
-      const rejectionRate = stats.total > 0 ? ((stats.ditolak / stats.total) * 100).toFixed(1) : 0;
-      const pendingRate = stats.total > 0 ? ((stats.diproses / stats.total) * 100).toFixed(1) : 0;
+      const acceptanceRate =
+        stats.total > 0 ? ((stats.diterima / stats.total) * 100).toFixed(1) : 0;
+      const rejectionRate =
+        stats.total > 0 ? ((stats.ditolak / stats.total) * 100).toFixed(1) : 0;
+      const pendingRate =
+        stats.total > 0 ? ((stats.diproses / stats.total) * 100).toFixed(1) : 0;
 
       if (stats.total === 0) {
-        return error(new NotFoundError(`Tidak ada data lamaran ditemukan pada batch ${batchDisplay}`));
+        return error(
+          new NotFoundError(
+            `Tidak ada data lamaran ditemukan pada batch ${batchDisplay}`,
+          ),
+        );
       }
 
       return data({
@@ -299,11 +354,17 @@ class LamaranMagangService {
   async getStatisticsByPosition(query) {
     try {
       const batch = await batchRepository.getBatchById(query.batch);
-      const batchDisplay = batch ? batch.batch_number : 'semua batch';
-      const positions = await lamaranMagangRepository.getStatisticsByPosition({ query });
+      const batchDisplay = batch ? batch.batch_number : "semua batch";
+      const positions = await lamaranMagangRepository.getStatisticsByPosition({
+        query,
+      });
 
       if (positions.length === 0) {
-        return error(new NotFoundError(`Tidak ada data lamaran ditemukan pada batch ${batchDisplay}`));
+        return error(
+          new NotFoundError(
+            `Tidak ada data lamaran ditemukan pada batch ${batchDisplay}`,
+          ),
+        );
       }
 
       return data(positions);
@@ -315,10 +376,16 @@ class LamaranMagangService {
   async getStatisticsByCountry(query) {
     try {
       const batch = await batchRepository.getBatchById(query.batch);
-      const batchDisplay = batch ? batch.batch_number : 'semua batch';
-      const countries = await lamaranMagangRepository.getStatisticsByCountry({ query });
+      const batchDisplay = batch ? batch.batch_number : "semua batch";
+      const countries = await lamaranMagangRepository.getStatisticsByCountry({
+        query,
+      });
       if (countries.length === 0) {
-        return error(new NotFoundError(`Tidak ada data lamaran ditemukan pada batch ${batchDisplay}`));
+        return error(
+          new NotFoundError(
+            `Tidak ada data lamaran ditemukan pada batch ${batchDisplay}`,
+          ),
+        );
       }
 
       return data(countries);
@@ -330,10 +397,15 @@ class LamaranMagangService {
   async getStatisticsByUniversity(query) {
     try {
       const batch = await batchRepository.getBatchById(query.batch);
-      const batchDisplay = batch ? batch.batch_number : 'semua batch';
-      const universities = await lamaranMagangRepository.getStatisticsByUniversity({ query });
+      const batchDisplay = batch ? batch.batch_number : "semua batch";
+      const universities =
+        await lamaranMagangRepository.getStatisticsByUniversity({ query });
       if (universities.length === 0) {
-        return error(new NotFoundError(`Tidak ada data lamaran ditemukan pada batch ${batchDisplay}`));
+        return error(
+          new NotFoundError(
+            `Tidak ada data lamaran ditemukan pada batch ${batchDisplay}`,
+          ),
+        );
       }
       return data(universities);
     } catch (err) {
@@ -341,7 +413,5 @@ class LamaranMagangService {
     }
   }
 }
-
-
 
 module.exports = new LamaranMagangService();

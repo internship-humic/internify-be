@@ -2,6 +2,7 @@ const express = require('express');
 const { projectController } = require('../modules/project');
 const { verifyJWT } = require('../middleware/verifyJWT');
 const isAdmin = require('../middleware/isAdmin');
+const isMentorOrAdmin = require('../middleware/isMentorOrAdmin');
 
 const router = express.Router();
 
@@ -33,9 +34,6 @@ const router = express.Router();
  *           type: string
  *           format: date
  *           example: 2026-08-10
- *         max_members:
- *           type: integer
- *           example: 8
  *         status:
  *           type: string
  *           enum: [active, completed, archived]
@@ -147,9 +145,6 @@ const router = express.Router();
  *           type: string
  *           format: date-time
  *           example: 2026-10-15T00:00:00.000Z
- *         max_members:
- *           type: integer
- *           example: 8
  *         status:
  *           type: string
  *           example: active
@@ -490,7 +485,7 @@ const router = express.Router();
  *       500:
  *         description: Internal server error
  */
-router.post('/add', verifyJWT, isAdmin, projectController.createProject);
+router.post('/add', verifyJWT, isMentorOrAdmin, projectController.createProject);
 
 /**
  * @swagger
@@ -611,7 +606,7 @@ router.get('/get/:id', verifyJWT, projectController.getProjectById);
  *       500:
  *         description: Internal server error
  */
-router.patch('/update/:id', verifyJWT, isAdmin, projectController.updateProject);
+router.patch('/update/:id', verifyJWT, isMentorOrAdmin, projectController.updateProject);
 
 /**
  * @swagger
@@ -646,7 +641,7 @@ router.patch('/update/:id', verifyJWT, isAdmin, projectController.updateProject)
  *       500:
  *         description: Internal server error
  */
-router.delete('/delete/:id', verifyJWT, isAdmin, projectController.archiveProject);
+router.delete('/delete/:id', verifyJWT, isMentorOrAdmin, projectController.archiveProject);
 
 /**
  * @swagger
@@ -721,7 +716,7 @@ router.get('/my-tasks', verifyJWT, projectController.getMyTasks);
  *       500:
  *         description: Internal server error
  */
-router.get('/mentor-projects', verifyJWT, isAdmin, projectController.getMentorProjects);
+router.get('/mentor-projects', verifyJWT, isMentorOrAdmin, projectController.getMentorProjects);
 
 /**
  * @swagger
@@ -780,7 +775,7 @@ router.get('/mentor-projects', verifyJWT, isAdmin, projectController.getMentorPr
  *       500:
  *         description: Internal server error
  */
-router.get('/interns', verifyJWT, isAdmin, projectController.getInterns);
+router.get('/interns', verifyJWT, isMentorOrAdmin, projectController.getInterns);
 
 /**
  * @swagger
@@ -827,6 +822,6 @@ router.get('/interns', verifyJWT, isAdmin, projectController.getInterns);
  *       500:
  *         description: Internal server error
  */
-router.post('/assign-member', verifyJWT, isAdmin, projectController.assignMember);
+router.post('/assign-member', verifyJWT, isMentorOrAdmin, projectController.assignMember);
 
 module.exports = router;

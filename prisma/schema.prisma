@@ -208,7 +208,6 @@ model Project {
     description  String        @db.Text
     start_date   DateTime      @db.Date
     end_date     DateTime      @db.Date
-    max_members  Int           @default(8)
     status       ProjectStatus @default(active)
     created_at   DateTime      @default(now())
     updated_at   DateTime      @updatedAt
@@ -279,6 +278,7 @@ model TaskSubmission {
 
 enum Role {
     admin
+    mentor
     intern
 }
 
