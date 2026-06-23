@@ -17,14 +17,20 @@ class TaskService {
         return error(new BadRequestError('Project ID must be a valid number'));
       }
 
-      if (!actor?.id || actor.role !== 'admin') {
-        return error(new ForbiddenError('Access denied: only admin can create task'));
+      if (!actor?.id || !this.isMentorOrAdmin(actor)) {
+        return error(new ForbiddenError('Access denied: only admin or mentor can create task'));
       }
 
       const project = await taskRepository.findProjectById(idProject);
 
       if (!project) {
         return error(new NotFoundError('Project not found'));
+      }
+
+      const accessError = await this.validateProjectAccess(idProject, actor);
+
+      if (accessError) {
+        return error(accessError);
       }
 
       const deadlineAt = this.buildDeadlineAt(payload.deadline_date, payload.specific_time);
@@ -128,8 +134,8 @@ class TaskService {
         return error(new BadRequestError('Task ID must be a valid number'));
       }
 
-      if (!actor?.id || actor.role !== 'admin') {
-        return error(new ForbiddenError('Access denied: only admin can update task'));
+      if (!actor?.id || !this.isMentorOrAdmin(actor)) {
+        return error(new ForbiddenError('Access denied: only admin or mentor can update task'));
       }
 
       if (Object.keys(payload).length === 0) {
@@ -140,6 +146,12 @@ class TaskService {
 
       if (!existingTask) {
         return error(new NotFoundError('Task not found'));
+      }
+
+      const accessError = await this.validateProjectAccess(existingTask.id_project, actor);
+
+      if (accessError) {
+        return error(accessError);
       }
 
       const submissionCount = await taskRepository.countSubmissionsByTask(idTask);
@@ -182,14 +194,20 @@ class TaskService {
         return error(new BadRequestError('Task ID must be a valid number'));
       }
 
-      if (!actor?.id || actor.role !== 'admin') {
-        return error(new ForbiddenError('Access denied: only admin can delete task'));
+      if (!actor?.id || !this.isMentorOrAdmin(actor)) {
+        return error(new ForbiddenError('Access denied: only admin or mentor can delete task'));
       }
 
       const task = await taskRepository.findTaskById(idTask);
 
       if (!task) {
         return error(new NotFoundError('Task not found'));
+      }
+
+      const accessError = await this.validateProjectAccess(task.id_project, actor);
+
+      if (accessError) {
+        return error(accessError);
       }
 
       const submissionCount = await taskRepository.countSubmissionsByTask(idTask);
@@ -394,6 +412,16 @@ class TaskService {
       return null;
     }
 
+    if (actor.role === 'mentor') {
+        const project = await taskRepository.findProjectById(idProject);
+
+        if (!project || project.id_admin !== parseInt(actor.id)) {
+          return new ForbiddenError('Access denied: you are not the mentor of this project');
+        }
+
+        return null;
+      }
+
     if (actor.role === 'intern') {
       const membership = await taskRepository.checkActiveProjectMember(idProject, actor.id);
 
@@ -405,6 +433,10 @@ class TaskService {
     }
 
     return new ForbiddenError('Access denied: invalid role');
+  }
+
+  isMentorOrAdmin(actor) {
+    return actor?.role === 'admin' || actor?.role === 'mentor';
   }
 
   buildDeadlineAt(deadlineDate, specificTime) {
