@@ -61,6 +61,14 @@ Project intern HUMIC Batch 4 & 5 - Website Penerimaan Magang
 |MAHESA BAGUS RADITYA |BACK END DEVELOPER|
 |SASI AFRILIA |UI/UX WEBSITE|
 
+**Team Humic Intern Batch 6**
+|**Nama**| **Role** |  
+|:-------|:-----------:|
+|MUHAMMAD RAFI ATHALLAH|BACK END DEVELOPER|
+|MUHAMMAD ZHAFRAN ILHAM|BACK END DEVELOPER|
+|KEMAS M. ARYADARY RASYAD|FRONT END DEVELOPER|
+|ANOM AYU RADHASWASTI|UI/UX WEBSITE|
+
 ### 🗄️ Database Structure
 
 ![Entity Relationship Diagram](https://raw.githubusercontent.com/Ditrogen/backend-intern-humic/main/src/docs/ERD.png)
