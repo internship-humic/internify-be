@@ -1,4 +1,5 @@
 const projectRepository = require("../repositories/project.repository");
+const notificationService = require("../../notification/services/notification.service");
 const { data, error } = require("../../../helpers/utils/wrapper");
 const {
   BadRequestError,
@@ -85,6 +86,14 @@ class ProjectService {
         newProjectData,
         userIds,
       );
+
+      for (const idUser of userIds) {
+        await notificationService.createNotificationForIntern(
+          idUser,
+          "Diterima ke Proyek",
+          `Anda telah bergabung ke proyek '${project.project_name}'.`
+        ).catch(err => console.error("Failed to send project assignment notification:", err));
+      }
 
       return data(this.mapProjectDetail(project));
     } catch (err) {
@@ -515,6 +524,12 @@ class ProjectService {
       } else {
         membership = await projectRepository.assignMember(id_project, id_user);
       }
+
+      await notificationService.createNotificationForIntern(
+        id_user,
+        "Diterima ke Proyek",
+        `Anda telah bergabung ke proyek '${project.project_name}'.`
+      ).catch(err => console.error("Failed to send project assignment notification:", err));
 
       return data(membership);
     } catch (err) {
