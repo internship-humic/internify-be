@@ -194,6 +194,7 @@ class ProjectRepository {
       tasks: {
         select: {
           id: true,
+          slug: true,
           title: true,
           description: true,
           deadline_at: true,
@@ -268,6 +269,7 @@ class ProjectRepository {
         project: {
           select: {
             id: true,
+            slug: true,
             project_name: true,
             project_icon: true,
           },

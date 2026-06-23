@@ -405,7 +405,9 @@ class ProjectService {
         const submission = task.submissions?.[0] || null;
         return {
           id: task.id,
+          slug: task.slug,
           id_project: task.id_project,
+          project_slug: task.project?.slug || null,
           project_name: task.project?.project_name || null,
           project_icon: task.project?.project_icon || null,
           title: task.title,
