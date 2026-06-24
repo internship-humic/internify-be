@@ -85,7 +85,11 @@ class TaskController {
   async getTaskById(req, res) {
     try {
       const actor = getActor(req);
-      const result = await taskService.getTaskById(req.params.id, actor);
+      const result = await taskService.getTaskById(
+        req.params.id,
+        actor,
+        req.query.project || req.query.id_project
+      );
 
       if (result.err) {
         return response(res, 'fail', result);
@@ -118,7 +122,12 @@ class TaskController {
       }
 
       const actor = getActor(req);
-      const result = await taskService.updateTask(req.params.id, validatePayload.data, actor);
+      const result = await taskService.updateTask(
+        req.params.id,
+        validatePayload.data,
+        actor,
+        req.query.project || req.query.id_project
+      );
 
       if (result.err) {
         return response(res, 'fail', result);
@@ -139,7 +148,11 @@ class TaskController {
   async deleteTask(req, res) {
     try {
       const actor = getActor(req);
-      const result = await taskService.deleteTask(req.params.id, actor);
+      const result = await taskService.deleteTask(
+        req.params.id,
+        actor,
+        req.query.project || req.query.id_project
+      );
 
       if (result.err) {
         return response(res, 'fail', result);
@@ -178,7 +191,8 @@ class TaskController {
         req.params.id,
         validatePayload.data,
         req.file,
-        actor
+        actor,
+        req.query.project || req.query.id_project
       );
 
       if (result.err) {

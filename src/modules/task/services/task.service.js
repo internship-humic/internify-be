@@ -11,34 +11,36 @@ const {
   ForbiddenError,
   ConflictError,
 } = require('../../../helpers/error');
+const { slugify } = require('../../../helpers/utils/slug');
 
 class TaskService {
   async createTask(idProject, payload, actor = {}) {
     try {
-      if (!this.isPositiveInteger(idProject)) {
-        return error(new BadRequestError('Project ID must be a valid number'));
+      if (!idProject) {
+        return error(new BadRequestError('Project ID or slug is required'));
       }
 
       if (!actor?.id || !this.isMentorOrAdmin(actor)) {
         return error(new ForbiddenError('Access denied: only admin or mentor can create task'));
       }
 
-      const project = await taskRepository.findProjectById(idProject);
+      const project = await taskRepository.findProjectByIdOrSlug(idProject);
 
       if (!project) {
         return error(new NotFoundError('Project not found'));
       }
 
-      const accessError = await this.validateProjectAccess(idProject, actor);
-
+      const accessError = await this.validateProjectAccess(project.id, actor);
       if (accessError) {
         return error(accessError);
       }
 
+      const taskSlug = await this.generateUniqueTaskSlug(project.id, payload.title);
       const deadlineAt = this.buildDeadlineAt(payload.deadline_date, payload.specific_time);
 
       const task = await taskRepository.createTask({
-        id_project: parseInt(idProject),
+        id_project: project.id,
+        slug: taskSlug,
         title: payload.title,
         description: payload.description,
         deadline_at: deadlineAt,
@@ -46,7 +48,7 @@ class TaskService {
       });
 
       await notificationService.createNotificationForProjectInterns(
-        idProject,
+        project.id,
         "Tugas Baru Ditambahkan",
         `Mentor telah membuat tugas baru: '${task.title}' di proyek '${project.project_name}'.`
       ).catch(err => console.error("Failed to send task creation notifications:", err));
@@ -59,23 +61,23 @@ class TaskService {
 
   async getTasksByProject(idProject, actor = {}) {
     try {
-      if (!this.isPositiveInteger(idProject)) {
-        return error(new BadRequestError('Project ID must be a valid number'));
+      if (!idProject) {
+        return error(new BadRequestError('Project ID or slug is required'));
       }
 
-      const project = await taskRepository.findProjectById(idProject);
+      const project = await taskRepository.findProjectByIdOrSlug(idProject);
 
       if (!project) {
         return error(new NotFoundError('Project not found'));
       }
 
-      const accessError = await this.validateProjectAccess(idProject, actor);
+      const accessError = await this.validateProjectAccess(project.id, actor);
 
       if (accessError) {
         return error(accessError);
       }
 
-      const tasks = await taskRepository.findTasksByProject(idProject);
+      const tasks = await taskRepository.findTasksByProject(project.id);
       const totalMembers = project.members?.length || 0;
 
       const mappedTasks = tasks.map((task) => {
@@ -104,13 +106,13 @@ class TaskService {
     }
   }
 
-  async getTaskById(idTask, actor = {}) {
+  async getTaskById(idTask, actor = {}, projectIdentifier = null) {
     try {
-      if (!this.isPositiveInteger(idTask)) {
-        return error(new BadRequestError('Task ID must be a valid number'));
+      if (!idTask) {
+        return error(new BadRequestError('Task ID or slug is required'));
       }
 
-      const task = await taskRepository.findTaskById(idTask);
+      const task = await this.resolveTask(idTask, projectIdentifier);
 
       if (!task) {
         return error(new NotFoundError('Task not found'));
@@ -136,10 +138,10 @@ class TaskService {
     }
   }
 
-  async updateTask(idTask, payload, actor = {}) {
+  async updateTask(idTask, payload, actor = {}, projectIdentifier = null) {
     try {
-      if (!this.isPositiveInteger(idTask)) {
-        return error(new BadRequestError('Task ID must be a valid number'));
+      if (!idTask) {
+        return error(new BadRequestError('Task ID or slug is required'));
       }
 
       if (!actor?.id || !this.isMentorOrAdmin(actor)) {
@@ -150,7 +152,7 @@ class TaskService {
         return error(new BadRequestError('At least one field is required to update task'));
       }
 
-      const existingTask = await taskRepository.findTaskById(idTask);
+      const existingTask = await this.resolveTask(idTask, projectIdentifier);
 
       if (!existingTask) {
         return error(new NotFoundError('Task not found'));
@@ -162,7 +164,7 @@ class TaskService {
         return error(accessError);
       }
 
-      const submissionCount = await taskRepository.countSubmissionsByTask(idTask);
+      const submissionCount = await taskRepository.countSubmissionsByTask(existingTask.id);
 
       if (
         payload.submission_type &&
@@ -176,7 +178,17 @@ class TaskService {
 
       const updateData = {};
 
-      if (payload.title !== undefined) updateData.title = payload.title;
+      if (payload.title !== undefined) {
+        updateData.title = payload.title;
+
+        if (payload.title !== existingTask.title) {
+          updateData.slug = await this.generateUniqueTaskSlug(
+            existingTask.id_project,
+            payload.title,
+            existingTask.id
+          );
+        }
+      }
       if (payload.description !== undefined) updateData.description = payload.description;
       if (payload.submission_type !== undefined) updateData.submission_type = payload.submission_type;
 
@@ -188,7 +200,7 @@ class TaskService {
         );
       }
 
-      const updatedTask = await taskRepository.updateTask(idTask, updateData);
+      const updatedTask = await taskRepository.updateTask(existingTask.id, updateData);
 
       return data(this.mapTask(updatedTask));
     } catch (err) {
@@ -196,17 +208,17 @@ class TaskService {
     }
   }
 
-  async deleteTask(idTask, actor = {}) {
+  async deleteTask(idTask, actor = {}, projectIdentifier = null) {
     try {
-      if (!this.isPositiveInteger(idTask)) {
-        return error(new BadRequestError('Task ID must be a valid number'));
+      if (!idTask) {
+        return error(new BadRequestError('Task ID or slug is required'));
       }
 
       if (!actor?.id || !this.isMentorOrAdmin(actor)) {
         return error(new ForbiddenError('Access denied: only admin or mentor can delete task'));
       }
 
-      const task = await taskRepository.findTaskById(idTask);
+      const task = await this.resolveTask(idTask, projectIdentifier);
 
       if (!task) {
         return error(new NotFoundError('Task not found'));
@@ -218,13 +230,13 @@ class TaskService {
         return error(accessError);
       }
 
-      const submissionCount = await taskRepository.countSubmissionsByTask(idTask);
+      const submissionCount = await taskRepository.countSubmissionsByTask(task.id);
 
       if (submissionCount > 0) {
         return error(new ConflictError('Task already has submissions and cannot be deleted'));
       }
 
-      await taskRepository.deleteTask(idTask);
+      await taskRepository.deleteTask(task.id);
 
       return data(null);
     } catch (err) {
@@ -232,17 +244,17 @@ class TaskService {
     }
   }
 
-  async submitTask(idTask, payload, file, actor = {}) {
+  async submitTask(idTask, payload, file, actor = {}, projectIdentifier = null) {
     try {
-      if (!this.isPositiveInteger(idTask)) {
-        return error(new BadRequestError('Task ID must be a valid number'));
+      if (!idTask) {
+        return error(new BadRequestError('Task ID or slug is required'));
       }
 
       if (!actor?.id || actor.role !== 'intern') {
         return error(new ForbiddenError('Access denied: only intern can submit task'));
       }
 
-      const task = await taskRepository.findTaskById(idTask);
+      const task = await this.resolveTask(idTask, projectIdentifier);
 
       if (!task) {
         return error(new NotFoundError('Task not found'));
@@ -255,7 +267,7 @@ class TaskService {
       }
 
       const submissionData = {
-        id_task: parseInt(idTask),
+        id_task: parseInt(task.id),
         id_user: parseInt(actor.id),
       };
 
@@ -285,7 +297,7 @@ class TaskService {
         submissionData.url_link = payload.url_link;
       }
 
-      const existingSubmission = await taskRepository.findSubmissionByTaskAndUser(idTask, actor.id);
+      const existingSubmission = await taskRepository.findSubmissionByTaskAndUser(task.id, actor.id);
 
       let submission;
 
@@ -518,6 +530,7 @@ class TaskService {
     return {
       id: task.id,
       id_project: task.id_project,
+      slug: task.slug,
       title: task.title,
       description: task.description,
       deadline_at: task.deadline_at,
@@ -546,6 +559,7 @@ class TaskService {
       ...this.mapTask(task),
       project: {
         id: task.project?.id,
+        slug: task.project?.slug,
         project_name: task.project?.project_name,
         project_icon: task.project?.project_icon,
       },
@@ -586,6 +600,7 @@ class TaskService {
       ...this.mapTask(task),
       project: {
         id: task.project?.id,
+        slug: task.project?.slug,
         project_name: task.project?.project_name,
         project_icon: task.project?.project_icon,
       },
@@ -624,6 +639,38 @@ class TaskService {
   isPositiveInteger(value) {
     const number = Number(value);
     return Number.isInteger(number) && number > 0;
+  }
+
+  async generateUniqueTaskSlug(idProject, title, excludeTaskId = null) {
+    const baseSlug = slugify(title, 'task');
+
+    let slug = baseSlug;
+    let counter = 2;
+
+    while (await taskRepository.findTaskSlugExists(idProject, slug, excludeTaskId)) {
+      slug = `${baseSlug}-${counter}`;
+      counter += 1;
+    }
+
+    return slug;
+  }
+
+  async resolveTask(identifier, projectIdentifier = null) {
+    if (/^\d+$/.test(String(identifier))) {
+      return taskRepository.findTaskById(identifier);
+    }
+
+    if (!projectIdentifier) {
+      return null;
+    }
+
+    const project = await taskRepository.findProjectByIdOrSlug(projectIdentifier);
+
+    if (!project) {
+      return null;
+    }
+
+    return taskRepository.findTaskBySlug(project.id, identifier);
   }
 }
 

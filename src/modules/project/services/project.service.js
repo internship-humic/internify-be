@@ -7,6 +7,7 @@ const {
   ForbiddenError,
   ConflictError,
 } = require("../../../helpers/error");
+const { slugify } = require("../../../helpers/utils/slug");
 
 class ProjectService {
   async createProject(projectPayload, actor) {
@@ -72,8 +73,11 @@ class ProjectService {
         }
       }
 
+      const projectSlug = await this.generateUniqueProjectSlug(projectData.project_name);
+
       const newProjectData = {
         id_admin: parseInt(actor.id),
+        slug: projectSlug,
         project_icon: projectData.project_icon,
         project_name: projectData.project_name,
         description: projectData.description || "",
@@ -110,6 +114,7 @@ class ProjectService {
 
       const mappedProjects = projects.map((project) => ({
         id: project.id,
+        slug: project.slug,
         project_icon: project.project_icon,
         project_name: project.project_name,
         description: project.description,
@@ -131,7 +136,7 @@ class ProjectService {
 
   async getProjectById(id, actor = {}) {
     try {
-      const project = await projectRepository.findById(id);
+      const project = await projectRepository.findByIdOrSlug(id);
 
       if (!project) {
         return error(new NotFoundError("Project not found"));
@@ -160,7 +165,7 @@ class ProjectService {
         );
       }
 
-      const existingProject = await projectRepository.findById(id);
+      const existingProject = await projectRepository.findByIdOrSlug(id);
 
       if (!existingProject) {
         return error(new NotFoundError("Project not found"));
@@ -193,7 +198,17 @@ class ProjectService {
         updateData.description = "";
       }
 
-      const updatedProject = await projectRepository.updateById(id, updateData);
+      if (
+        updateData.project_name !== undefined &&
+        updateData.project_name !== existingProject.project_name
+      ) {
+        updateData.slug = await this.generateUniqueProjectSlug(
+          updateData.project_name,
+          existingProject.id
+        );
+      }
+
+      const updatedProject = await projectRepository.updateById(existingProject.id, updateData);
 
       return data(this.mapProjectDetail(updatedProject));
     } catch (err) {
@@ -213,7 +228,7 @@ class ProjectService {
         );
       }
 
-      const existingProject = await projectRepository.findById(id);
+      const existingProject = await projectRepository.findByIdOrSlug(id);
 
       if (!existingProject) {
         return error(new NotFoundError("Project not found"));
@@ -223,7 +238,7 @@ class ProjectService {
         return data(this.mapProjectDetail(existingProject));
       }
 
-      const archivedProject = await projectRepository.archiveById(id);
+      const archivedProject = await projectRepository.archiveById(existingProject.id);
 
       return data(this.mapProjectDetail(archivedProject));
     } catch (err) {
@@ -283,6 +298,7 @@ class ProjectService {
 
     return {
       id: project.id,
+      slug: project.slug,
       project_icon: project.project_icon,
       project_name: project.project_name,
       description: project.description,
@@ -351,6 +367,7 @@ class ProjectService {
 
       const mappedProjects = projects.map((project) => ({
         id: project.id,
+        slug: project.slug,
         project_icon: project.project_icon,
         project_name: project.project_name,
         description: project.description,
@@ -388,7 +405,9 @@ class ProjectService {
         const submission = task.submissions?.[0] || null;
         return {
           id: task.id,
+          slug: task.slug,
           id_project: task.id_project,
+          project_slug: task.project?.slug || null,
           project_name: task.project?.project_name || null,
           project_icon: task.project?.project_icon || null,
           title: task.title,
@@ -430,6 +449,7 @@ class ProjectService {
 
       const mappedProjects = projects.map((project) => ({
         id: project.id,
+        slug: project.slug,
         project_icon: project.project_icon,
         project_name: project.project_name,
         description: project.description,
@@ -535,6 +555,20 @@ class ProjectService {
     } catch (err) {
       return error(err);
     }
+  }
+
+  async generateUniqueProjectSlug(projectName, excludeProjectId = null) {
+    const baseSlug = slugify(projectName, 'project');
+
+    let slug = baseSlug;
+    let counter = 2;
+
+    while (await projectRepository.findSlugExists(slug, excludeProjectId)) {
+      slug = `${baseSlug}-${counter}`;
+      counter += 1;
+    }
+
+    return slug;
   }
 }
 

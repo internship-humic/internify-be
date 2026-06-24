@@ -194,6 +194,7 @@ class ProjectRepository {
       tasks: {
         select: {
           id: true,
+          slug: true,
           title: true,
           description: true,
           deadline_at: true,
@@ -268,6 +269,7 @@ class ProjectRepository {
         project: {
           select: {
             id: true,
+            slug: true,
             project_name: true,
             project_icon: true,
           },
@@ -419,6 +421,44 @@ class ProjectRepository {
         },
       },
     });
+  }
+
+  async findBySlug(slug) {
+    return prisma.project.findUnique({
+      where: {
+        slug,
+      },
+      include: this.projectDetailInclude(),
+    });
+  }
+
+  async findByIdOrSlug(identifier) {
+    if (/^\d+$/.test(String(identifier))) {
+      return this.findById(identifier);
+    }
+
+    return this.findBySlug(identifier);
+  }
+
+  async findSlugExists(slug, excludeProjectId = null) {
+    const where = {
+      slug,
+    };
+
+    if (excludeProjectId) {
+      where.id = {
+        not: parseInt(excludeProjectId),
+      };
+    }
+
+    const project = await prisma.project.findFirst({
+      where,
+      select: {
+        id: true,
+      },
+    });
+
+    return Boolean(project);
   }
 }
 
