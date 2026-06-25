@@ -100,11 +100,18 @@ class ProjectRepository {
           },
           select: {
             id: true,
+            id_user: true,
           },
         },
         tasks: {
           select: {
             id: true,
+            submissions: {
+              select: {
+                id: true,
+                id_user: true,
+              },
+            },
           },
         },
       },
@@ -239,11 +246,21 @@ class ProjectRepository {
           },
           select: {
             id: true,
+            id_user: true,
           },
         },
         tasks: {
           select: {
             id: true,
+            submissions: {
+              where: {
+                id_user: parseInt(internId),
+              },
+              select: {
+                id: true,
+                id_user: true,
+              },
+            },
           },
         },
       },
@@ -315,11 +332,18 @@ class ProjectRepository {
           },
           select: {
             id: true,
+            id_user: true,
           },
         },
         tasks: {
           select: {
             id: true,
+            submissions: {
+              select: {
+                id: true,
+                id_user: true,
+              },
+            },
           },
         },
       },

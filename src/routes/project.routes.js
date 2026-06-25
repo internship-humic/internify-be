@@ -165,6 +165,10 @@ const router = express.Router();
  *         total_tasks:
  *           type: integer
  *           example: 3
+ *         task_done:
+ *           type: integer
+ *           example: 2
+ *           description: Number of completed tasks. For interns, this counts tasks submitted by the logged-in intern. For admin/mentor, this counts tasks submitted by all active project members.
  *         created_at:
  *           type: string
  *           format: date-time
