@@ -210,6 +210,7 @@ model Project {
     end_date     DateTime      @db.Date
     max_members  Int           @default(8)
     status       ProjectStatus @default(active)
+    certificate_template String? @db.Text
     created_at   DateTime      @default(now())
     updated_at   DateTime      @updatedAt
 
