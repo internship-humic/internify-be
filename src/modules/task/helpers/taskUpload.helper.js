@@ -43,7 +43,7 @@ const taskUpload = multer({
   storage,
   fileFilter,
   limits: {
-    fileSize: 10 * 1024 * 1024, //10MB
+    fileSize: 5 * 1024 * 1024, //5MB
   },
 });
 
@@ -53,7 +53,7 @@ const taskUploadErrorHandler = (err, _req, res, next) => {
       return res.status(413).json({
         status: false,
         data: null,
-        message: 'File size is too large. Maximum size is 10MB',
+        message: 'File size is too large. Maximum size is 5MB',
         code: 413,
       });
     }

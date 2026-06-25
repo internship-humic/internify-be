@@ -715,7 +715,7 @@ router.delete('/tasks/:id', verifyJWT, isMentorOrAdmin, taskController.deleteTas
  *               submission_file:
  *                 type: string
  *                 format: binary
- *                 description: Required when task submission_type is file_upload. Allowed file types are PDF. Max size is 10MB.
+ *                 description: Required when task submission_type is file_upload. Allowed file types are PDF. Max size is 5MB.
  *               url_link:
  *                 type: string
  *                 format: uri
@@ -783,7 +783,7 @@ router.post(
  *               submission_file:
  *                 type: string
  *                 format: binary
- *                 description: Required when related task submission_type is file_upload. Allowed file types are PDF, DOCX, and ZIP. Max size is 10MB.
+ *                 description: Required when related task submission_type is file_upload. Allowed file types are PDF, DOCX, and ZIP. Max size is 5MB.
  *               url_link:
  *                 type: string
  *                 format: uri
