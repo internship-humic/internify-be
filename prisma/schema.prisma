@@ -207,6 +207,7 @@ model Project {
     id_admin     Int //mentor project
     slug         String        @unique @db.VarChar(255)
     project_icon ProjectIcon   @default(code)
+    background_color String        @default("#BA1A1A") @db.VarChar(20)
     project_name String        @db.VarChar(255)
     description  String        @db.Text
     start_date   DateTime      @db.Date
