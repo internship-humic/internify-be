@@ -137,6 +137,9 @@ const router = express.Router();
  *         project_icon:
  *           type: string
  *           example: code
+ *         background_color:
+ *           type: string
+ *           example: #BA1A1A
  *         project_name:
  *           type: string
  *           example: Internify Platform Dev
