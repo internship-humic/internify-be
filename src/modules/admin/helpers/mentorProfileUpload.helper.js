@@ -56,11 +56,15 @@ const mentorProfileUploadErrorHandler = (err, req, res, next) => {
   }
 
   if (err instanceof multer.MulterError) {
+    const message = err.code === 'LIMIT_FILE_SIZE'
+          ? 'Profile picture maksimal 2MB'
+          : err.message;
+
     return response(
       res,
       'fail',
-      error(new BadRequestError(err.message)),
-      err.message,
+      error(new BadRequestError(message)),
+      message,
       ERROR.BAD_REQUEST
     );
   }
