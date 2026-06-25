@@ -127,6 +127,7 @@ class ProjectService {
         admin: this.mapAdmin(project.admin),
         total_members: project.members?.length || 0,
         total_tasks: project.tasks?.length || 0,
+        task_done: this.getProjectTaskDone(project, actor),
         created_at: project.created_at,
         updated_at: project.updated_at,
       }));
@@ -387,6 +388,7 @@ class ProjectService {
         admin: this.mapAdmin(project.admin),
         total_members: project.members?.length || 0,
         total_tasks: project.tasks?.length || 0,
+        task_done: this.getProjectTaskDone(project, actor),
         created_at: project.created_at,
         updated_at: project.updated_at,
       }));
@@ -470,6 +472,7 @@ class ProjectService {
         admin: this.mapAdmin(project.admin),
         total_members: project.members?.length || 0,
         total_tasks: project.tasks?.length || 0,
+        task_done: this.getProjectTaskDone(project, actor),
         created_at: project.created_at,
         updated_at: project.updated_at,
       }));
@@ -580,6 +583,38 @@ class ProjectService {
     }
 
     return slug;
+  }
+
+  getProjectTaskDone(project, actor = {}) {
+    const tasks = project.tasks || [];
+
+    if (tasks.length === 0) {
+      return 0;
+    }
+
+    if (actor.role === "intern") {
+      return tasks.filter((task) =>
+        task.submissions?.some(
+          (submission) => submission.id_user === parseInt(actor.id)
+        )
+      ).length;
+    }
+
+    const activeMembers = project.members || [];
+
+    if (activeMembers.length === 0) {
+      return 0;
+    }
+
+    return tasks.filter((task) => {
+      const submittedUserIds = new Set(
+        (task.submissions || []).map((submission) => submission.id_user)
+      );
+
+      return activeMembers.every((member) =>
+        submittedUserIds.has(member.id_user)
+      );
+    }).length;
   }
 }
 
