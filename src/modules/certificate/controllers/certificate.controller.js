@@ -1,7 +1,7 @@
 const certificateService = require('../services/certificate.service');
 const { response, error } = require('../../../helpers/utils/wrapper');
 const { SUCCESS, ERROR } = require('../../../helpers/http-status/status_code');
-const { InternalServerError } = require('../../../helpers/error');
+const { InternalServerError, BadRequestError } = require('../../../helpers/error');
 const { isValidPayload } = require('../../../helpers/utils/validator');
 const { claimCertificateModel } = require('../models/certificate.model');
 
@@ -162,6 +162,40 @@ class CertificateController {
       }
 
       return response(res, 'success', result, 'Certificate validated successfully', SUCCESS.OK);
+    } catch (err) {
+      return response(
+        res,
+        'fail',
+        error(new InternalServerError(err.message)),
+        'Unexpected error occurred',
+        ERROR.INTERNAL_ERROR
+      );
+    }
+  }
+
+  async uploadCertificateTemplate(req, res) {
+    try {
+      const { id_project } = req.params;
+      const file = req.file;
+
+      if (!file) {
+        return response(
+          res,
+          'fail',
+          error(new BadRequestError('Certificate template file is required')),
+          'Certificate template file is required',
+          ERROR.BAD_REQUEST
+        );
+      }
+
+      const actor = getActor(req);
+      const result = await certificateService.uploadCertificateTemplate(id_project, file, actor);
+
+      if (result.err) {
+        return response(res, 'fail', result);
+      }
+
+      return response(res, 'success', result, 'Certificate template uploaded successfully', SUCCESS.OK);
     } catch (err) {
       return response(
         res,
