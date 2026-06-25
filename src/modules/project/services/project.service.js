@@ -302,6 +302,7 @@ class ProjectService {
       project_icon: project.project_icon,
       project_name: project.project_name,
       description: project.description,
+      certificate_template: project.certificate_template,
       start_date: project.start_date,
       end_date: project.end_date,
       status: project.status,
