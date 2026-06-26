@@ -267,6 +267,27 @@ class ProjectController {
       );
     }
   }
+
+  async removeMember(req, res) {
+    try {
+      const actor = getActor(req);
+      const result = await projectService.removeMember(req.body, actor);
+
+      if (result.err) {
+        return response(res, 'fail', result);
+      }
+
+      return response(res, 'success', result, 'Member removed successfully', SUCCESS.OK);
+    } catch (err) {
+      return response(
+        res,
+        'fail',
+        error(new InternalServerError(err.message)),
+        'Unexpected error occurred',
+        ERROR.INTERNAL_ERROR
+      );
+    }
+  }
 }
 
 module.exports = new ProjectController();
