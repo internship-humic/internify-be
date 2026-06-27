@@ -573,7 +573,7 @@ class ProjectService {
       if (existingMembership) {
         membership = await projectRepository.updateMembershipStatus(existingMembership.id, 'active');
       } else {
-        membership = await projectRepository.assignMember(id_project, id_user);
+        membership = await projectRepository.assignMember(project.id, id_user);
       }
 
       await notificationService.createNotificationForIntern(
