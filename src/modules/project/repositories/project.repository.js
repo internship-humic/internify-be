@@ -428,6 +428,9 @@ class ProjectRepository {
           in: userIds.map((id) => parseInt(id)),
         },
         status: "active",
+        project: {
+          status: "active"
+        }
       },
       include: {
         user: {
