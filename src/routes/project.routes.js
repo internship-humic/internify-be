@@ -853,7 +853,7 @@ router.get('/interns', verifyJWT, isMentorOrAdmin, projectController.getInterns)
  *       404:
  *         description: Project or User not found
  *       409:
- *         description: Conflict (User is already an active member of this project)
+ *         description: Conflict (User is already an active member of this project or target project is not active)
  *       500:
  *         description: Internal server error
  */
