@@ -825,8 +825,15 @@ router.get('/interns', verifyJWT, isMentorOrAdmin, projectController.getInterns)
  *               - id_user
  *             properties:
  *               id_project:
- *                 type: integer
- *                 example: 1
+ *                 oneOf:
+ *                   - type: integer
+ *                     example: 1
+ *                     description: Project ID
+ *                   - type: string
+ *                     example: internify-lms
+ *                     description: Project slug
+ *                 description: Project ID or project slug
+ *                 example: internify-platform-dev
  *               id_user:
  *                 type: integer
  *                 example: 2
@@ -872,8 +879,15 @@ router.post('/assign-member', verifyJWT, isMentorOrAdmin, projectController.assi
  *               - id_user
  *             properties:
  *               id_project:
- *                 type: integer
- *                 example: 1
+ *                 oneOf:
+ *                   - type: integer
+ *                     example: 1
+ *                     description: Project ID
+ *                   - type: string
+ *                     example: internify-lms
+ *                     description: Project slug
+ *                 description: Project ID or slug
+ *                 example: internify-lms
  *               id_user:
  *                 type: integer
  *                 example: 2
