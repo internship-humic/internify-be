@@ -160,23 +160,6 @@ class CertificateService {
     }
   }
 
-  async verifyCertificate(certificate_no) {
-    try {
-      if (!certificate_no) {
-        return error(new BadRequestError('Certificate number is required'));
-      }
-
-      const certificate = await certificateRepository.findByCertificateNo(certificate_no);
-      if (!certificate) {
-        return error(new NotFoundError('Certificate not found or invalid'));
-      }
-
-      return data(this.mapCertificate(certificate));
-    } catch (err) {
-      return error(err);
-    }
-  }
-
   async verifyCertificateByUuid(uuid) {
     try {
       if (!uuid) {

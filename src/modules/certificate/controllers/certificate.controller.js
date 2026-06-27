@@ -131,27 +131,6 @@ class CertificateController {
     }
   }
 
-  async verifyCertificate(req, res) {
-    try {
-      const certificate_no = req.query.certificate_no || req.params.certificate_no;
-      const result = await certificateService.verifyCertificate(certificate_no);
-
-      if (result.err) {
-        return response(res, 'fail', result);
-      }
-
-      return response(res, 'success', result, 'Certificate validated successfully', SUCCESS.OK);
-    } catch (err) {
-      return response(
-        res,
-        'fail',
-        error(new InternalServerError(err.message)),
-        'Unexpected error occurred',
-        ERROR.INTERNAL_ERROR
-      );
-    }
-  }
-
   async verifyCertificateByUuid(req, res) {
     try {
       const { uuid } = req.params;
