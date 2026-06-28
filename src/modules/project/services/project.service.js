@@ -109,8 +109,13 @@ class ProjectService {
 
   async getAllProjects(query = {}, actor = {}) {
     try {
+      const statusFilter = this.parseProjectStatusFilter(query.status);
+      if (statusFilter.err) {
+        return statusFilter;
+      }
+
       const projects = await projectRepository.findAll({
-        status: query.status,
+        statuses: statusFilter.data,
         actor,
       });
 
@@ -291,6 +296,40 @@ class ProjectService {
     }
 
     return new ForbiddenError("Access denied: invalid role");
+  }
+
+  parseProjectStatusFilter(rawStatus) {
+    if (!rawStatus) {
+      return data(null);
+    }
+
+    const allowedStatuses = ["active", "completed", "archived"];
+
+    const statuses = Array.isArray(rawStatus)
+      ? rawStatus.flatMap((status) => String(status).split(","))
+      : String(rawStatus).split(",");
+
+    const cleanedStatuses = [
+      ...new Set(
+        statuses
+          .map((status) => status.trim().toLowerCase())
+          .filter(Boolean)
+      ),
+    ];
+
+    const invalidStatuses = cleanedStatuses.filter(
+      (status) => !allowedStatuses.includes(status)
+    );
+
+    if (invalidStatuses.length > 0) {
+      return error(
+        new BadRequestError(
+          `Invalid project status: ${invalidStatuses.join(", ")}`
+        )
+      );
+    }
+
+    return data(cleanedStatuses);
   }
 
   normalizeEmails(emails = []) {
@@ -534,12 +573,15 @@ class ProjectService {
       const { id_project, id_user } = payload;
 
       if (!id_project || !id_user) {
-        return error(new BadRequestError("Project ID and User ID are required"));
+        return error(new BadRequestError("Project ID/slug and User ID are required"));
       }
 
-      const project = await projectRepository.findById(id_project);
+      const project = await projectRepository.findByIdOrSlug(id_project);
       if (!project) {
         return error(new NotFoundError("Project not found"));
+      }
+      if (project.status !== "active") {
+        return error(new ConflictError("Cannot assign member to a non-active project"));
       }
 
       const user = await projectRepository.findUserByIdAndActive(id_user);
@@ -556,7 +598,7 @@ class ProjectService {
       const activeMemberships = await projectRepository.findActiveMembershipsByUserIds([id_user]);
       if (activeMemberships.length > 0) {
         const activeProj = activeMemberships[0].project;
-        if (activeMemberships[0].id_project === parseInt(id_project)) {
+        if (activeMemberships[0].id_project === project.id) {
           return error(new ConflictError("User is already an active member of this project"));
         } else {
           return error(
@@ -567,13 +609,13 @@ class ProjectService {
         }
       }
 
-      const existingMembership = await projectRepository.findMembership(id_project, id_user);
+      const existingMembership = await projectRepository.findMembership(project.id, id_user);
 
       let membership;
       if (existingMembership) {
         membership = await projectRepository.updateMembershipStatus(existingMembership.id, 'active');
       } else {
-        membership = await projectRepository.assignMember(id_project, id_user);
+        membership = await projectRepository.assignMember(project.id, id_user);
       }
 
       await notificationService.createNotificationForIntern(
@@ -603,10 +645,10 @@ class ProjectService {
       const { id_project, id_user } = payload;
 
       if (!id_project || !id_user) {
-        return error(new BadRequestError("Project ID and User ID are required"));
+        return error(new BadRequestError("Project ID/slug and User ID are required"));
       }
 
-      const project = await projectRepository.findById(id_project);
+      const project = await projectRepository.findByIdOrSlug(id_project);
       if (!project) {
         return error(new NotFoundError("Project not found"));
       }
@@ -616,7 +658,13 @@ class ProjectService {
         return error(new NotFoundError("User not found or inactive"));
       }
 
-      const existingMembership = await projectRepository.findMembership(id_project, id_user);
+      if (user.role !== "intern") {
+        return error(
+          new ForbiddenError("Access denied: only interns can be removed from projects")
+        );
+      }
+
+      const existingMembership = await projectRepository.findMembership(project.id, id_user);
 
       if (!existingMembership || existingMembership.status !== 'active') {
         return error(new BadRequestError("User is not an active member of this project"));

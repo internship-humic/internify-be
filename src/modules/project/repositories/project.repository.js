@@ -58,11 +58,13 @@ class ProjectRepository {
     });
   }
 
-  async findAll({ status, actor }) {
+  async findAll({ statuses, actor }) {
     const where = {};
 
-    if (status) {
-      where.status = status;
+    if (statuses && statuses.length > 0) {
+      where.status = {
+        in: statuses,
+      };
     }
 
     if (actor?.role === "intern") {
@@ -428,6 +430,9 @@ class ProjectRepository {
           in: userIds.map((id) => parseInt(id)),
         },
         status: "active",
+        project: {
+          status: "active"
+        }
       },
       include: {
         user: {
