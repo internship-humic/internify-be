@@ -151,6 +151,18 @@ class ProjectRepository {
     });
   }
 
+  async completeById(id) {
+    return prisma.project.update({
+      where: {
+        id: parseInt(id),
+      },
+      data: {
+        status: "completed",
+      },
+      include: this.projectDetailInclude(),
+    });
+  }
+
   async checkActiveMember(idProject, idUser) {
     return prisma.projectMember.findFirst({
       where: {

@@ -259,6 +259,57 @@ class ProjectService {
     }
   }
 
+  async completeProject(id, actor = {}) {
+    try {
+      if (!actor?.id) {
+        return error(new BadRequestError("Admin ID is required"));
+      }
+
+      if (actor.role !== "admin" && actor.role !== "mentor") {
+        return error(
+          new ForbiddenError("Access denied: only admin or mentor can complete project"),
+        );
+      }
+
+      const existingProject = await projectRepository.findByIdOrSlug(id);
+
+      if (!existingProject) {
+        return error(new NotFoundError("Project not found"));
+      }
+
+      const accessError = await this.validateProjectAccess(existingProject.id, actor);
+      if (accessError) {
+        return error(accessError);
+      }
+
+      if (existingProject.status === "completed") {
+        return data(this.mapProjectDetail(existingProject));
+      }
+
+      if (existingProject.status === "archived") {
+        return error(new ConflictError("Archived project cannot be marked as completed"));
+      }
+
+      if (existingProject.status !== "active") {
+        return error(new ConflictError("Only active project can be marked as completed"));
+      }
+
+      const completedProject = await projectRepository.completeById(existingProject.id);
+
+      await notificationService.createNotificationForProjectInterns(
+        completedProject.id,
+        "Proyek Selesai",
+        `Proyek '${completedProject.project_name}' telah ditandai selesai.`
+      ).catch((err) =>
+        console.error("Failed to send project completion notifications:", err)
+      );
+
+      return data(this.mapProjectDetail(completedProject));
+    } catch (err) {
+      return error(err);
+    }
+  }
+
   async validateProjectAccess(idProject, actor = {}) {
     if (!actor?.id || !actor?.role) {
       return new ForbiddenError(
@@ -688,6 +739,9 @@ class ProjectService {
       const project = await projectRepository.findByIdOrSlug(id_project);
       if (!project) {
         return error(new NotFoundError("Project not found"));
+      }
+      if (project.status !== "active") {
+        return error(new ConflictError("Cannot remove member from a non-active project"));
       }
 
       const user = await projectRepository.findUserByIdAndActive(id_user);

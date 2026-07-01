@@ -63,6 +63,7 @@ class TaskRepository {
             slug: true,
             project_name: true,
             project_icon: true,
+            status: true,
             members: {
               where: {
                 status: 'active',
@@ -159,6 +160,7 @@ class TaskRepository {
               select: {
                 id: true,
                 project_name: true,
+                status: true,
               },
             },
           },
@@ -236,6 +238,7 @@ class TaskRepository {
             slug: true,
             project_name: true,
             project_icon: true,
+            status: true,
             members: {
               where: {
                 status: 'active',

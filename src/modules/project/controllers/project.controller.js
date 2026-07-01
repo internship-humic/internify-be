@@ -163,6 +163,29 @@ class ProjectController {
     }
   }
 
+  async completeProject(req, res) {
+    try {
+      const { id } = req.params;
+      const actor = getActor(req);
+
+      const result = await projectService.completeProject(id, actor);
+
+      if (result.err) {
+        return response(res, 'fail', result);
+      }
+
+      return response(res, 'success', result, 'Project completed successfully', SUCCESS.OK);
+    } catch (err) {
+      return response(
+        res,
+        'fail',
+        error(new InternalServerError(err.message)),
+        'Unexpected error occurred',
+        ERROR.INTERNAL_ERROR
+      );
+    }
+  }
+
   async getMyProjects(req, res) {
     try {
       const actor = getActor(req);

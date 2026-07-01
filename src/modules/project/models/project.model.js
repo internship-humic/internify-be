@@ -80,11 +80,6 @@ const updateProjectModel = joi.object().keys({
   end_date: joi.date().optional().messages({
     'date.base': 'End date must be a valid date.',
   }),
-
-  status: joi.string().valid(...PROJECT_STATUS_VALUES).optional().messages({
-    'string.base': 'Project status must be a string.',
-    'any.only': `Project status must be one of: ${PROJECT_STATUS_VALUES.join(', ')}.`,
-  }),
 });
 
 const getAllProjectsModel = joi.object().keys({
