@@ -210,9 +210,23 @@ class ProjectRepository {
           submission_type: true,
           created_at: true,
           updated_at: true,
+          submissions: {
+            select: {
+              id: true,
+              id_user: true,
+            },
+          },
         },
         orderBy: {
           deadline_at: "asc",
+        },
+      },
+      certificates: {
+        select: {
+          id_user: true,
+          certificate_no: true,
+          uuid: true,
+          issued_at: true,
         },
       },
     };

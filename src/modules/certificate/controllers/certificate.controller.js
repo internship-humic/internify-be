@@ -3,7 +3,7 @@ const { response, error } = require('../../../helpers/utils/wrapper');
 const { SUCCESS, ERROR } = require('../../../helpers/http-status/status_code');
 const { InternalServerError, BadRequestError } = require('../../../helpers/error');
 const { isValidPayload } = require('../../../helpers/utils/validator');
-const { claimCertificateModel } = require('../models/certificate.model');
+const { claimCertificateModel, generateCertificatesModel } = require('../models/certificate.model');
 
 const getActor = (req) => ({
   id: req.id,
@@ -34,6 +34,39 @@ class CertificateController {
       }
 
       return response(res, 'success', result, 'Certificate claimed successfully', SUCCESS.CREATED);
+    } catch (err) {
+      return response(
+        res,
+        'fail',
+        error(new InternalServerError(err.message)),
+        'Unexpected error occurred',
+        ERROR.INTERNAL_ERROR
+      );
+    }
+  }
+
+  async generateCertificates(req, res) {
+    try {
+      const validatePayload = isValidPayload(req.body, generateCertificatesModel);
+
+      if (validatePayload.err) {
+        return response(
+          res,
+          'fail',
+          { err: validatePayload.err, data: null },
+          'Data generate certificate tidak valid',
+          ERROR.EXPECTATION_FAILED
+        );
+      }
+
+      const actor = getActor(req);
+      const result = await certificateService.generateCertificates(validatePayload.data, actor);
+
+      if (result.err) {
+        return response(res, 'fail', result);
+      }
+
+      return response(res, 'success', result, 'Certificates generated successfully', SUCCESS.CREATED);
     } catch (err) {
       return response(
         res,
