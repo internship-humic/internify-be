@@ -184,6 +184,8 @@ class ProjectRepository {
               full_name: true,
               email: true,
               professional_bio: true,
+              intern_position: true,
+              intern_interest_group: true,
               is_active: true,
               lamaran_magang: {
                 select: {
