@@ -358,6 +358,7 @@ class ProjectService {
       members:
         project.members?.map((member) => this.mapProjectMember(member)) || [],
       tasks: project.tasks || [],
+      certificates: project.certificates || [],
       total_members: project.members?.length || 0,
       total_tasks: project.tasks?.length || 0,
       created_at: project.created_at,
