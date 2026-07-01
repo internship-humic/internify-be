@@ -172,6 +172,32 @@ class LamaranMagangController {
     }
   }
 
+  async deleteAllLamaranMagang(req, res) {
+    try {
+      const result = await lamaranMagangService.deleteAllLamaranMagang();
+
+      if (result.err) {
+        return response(res, 'fail', result);
+      }
+
+      return response(
+        res,
+        'success',
+        result,
+        'Data lamaran magang dan mahasiswa berhasil dibersihkan, batch baru berhasil dibuat',
+        SUCCESS.OK
+      );
+    } catch (err) {
+      return response(
+        res,
+        'fail',
+        error(new InternalServerError(err.message)),
+        'Terjadi kesalahan yang tidak terduga',
+        ERROR.INTERNAL_ERROR
+      );
+    }
+  }
+
   async exportLamaranToExcel(req, res) {
     try {
       const result = await lamaranMagangService.exportToExcel();

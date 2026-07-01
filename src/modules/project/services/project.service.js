@@ -393,8 +393,8 @@ class ProjectService {
         full_name: user.full_name,
         email: user.email,
         professional_bio: user.professional_bio || null,
-        position: lowongan?.posisi || null,
-        kelompok_peminatan: lowongan?.kelompok_peminatan || null,
+        position: lowongan?.posisi || user.intern_position || null,
+        kelompok_peminatan: lowongan?.kelompok_peminatan || user.intern_interest_group || null,
       },
       created_at: member.created_at,
       updated_at: member.updated_at,
@@ -540,7 +540,7 @@ class ProjectService {
       const mappedInterns = interns.map((intern) => {
         const activeMembership = intern.project_members?.[0] || null;
         const projectName = activeMembership?.project?.project_name || "Unassigned";
-        const role = intern.lamaran_magang?.lowongan_magang?.posisi || "-";
+        const role = intern.lamaran_magang?.lowongan_magang?.posisi || intern.intern_position || "-";
 
         return {
           id: intern.id,
