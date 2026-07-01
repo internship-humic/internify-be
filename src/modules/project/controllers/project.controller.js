@@ -247,6 +247,34 @@ class ProjectController {
     }
   }
 
+  async getAssignableInterns(req, res) {
+    try {
+      const actor = getActor(req);
+
+      const result = await projectService.getAssignableInterns(actor);
+
+      if (result.err) {
+        return response(res, "fail", result);
+      }
+
+      return response(
+        res,
+        "success",
+        result,
+        "Assignable interns retrieved successfully",
+        SUCCESS.OK
+      );
+    } catch (err) {
+      return response(
+        res,
+        "fail",
+        error(new InternalServerError(err.message)),
+        "Unexpected error occurred",
+        ERROR.INTERNAL_ERROR
+      );
+    }
+  }
+
   async assignMember(req, res) {
     try {
       const actor = getActor(req);

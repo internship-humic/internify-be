@@ -404,6 +404,38 @@ class ProjectRepository {
     });
   }
 
+  async findAssignableInterns() {
+    return prisma.user.findMany({
+      where: {
+        role: "intern",
+        is_active: true,
+        project_members: {
+          none: {
+            status: "active",
+            project: {
+              status: "active",
+            },
+          },
+        },
+      },
+      orderBy: {
+        full_name: "asc",
+      },
+      include: {
+        lamaran_magang: {
+          include: {
+            lowongan_magang: {
+              select: {
+                posisi: true,
+                kelompok_peminatan: true,
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
   async assignMember(id_project, id_user) {
     return prisma.projectMember.create({
       data: {
