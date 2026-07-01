@@ -481,6 +481,52 @@ const router = express.Router();
  *         code:
  *           type: integer
  *           example: 417
+ *     AssignableInternItem:
+ *       type: object
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 4
+ *         full_name:
+ *           type: string
+ *           example: Dina Pratama
+ *         email:
+ *           type: string
+ *           example: dina@student.com
+ *         professional_bio:
+ *           type: string
+ *           nullable: true
+ *           example: Backend developer intern
+ *         position:
+ *           type: string
+ *           nullable: true
+ *           example: Web Developer
+ *         kelompok_peminatan:
+ *           type: string
+ *           nullable: true
+ *           example: Software Engineering
+ *         is_active:
+ *           type: boolean
+ *           example: true
+ *         is_assignable:
+ *           type: boolean
+ *           example: true
+ *     AssignableInternListResponse:
+ *       type: object
+ *       properties:
+ *         status:
+ *           type: boolean
+ *           example: true
+ *         data:
+ *           type: array
+ *           items:
+ *             $ref: '#/components/schemas/AssignableInternItem'
+ *         message:
+ *           type: string
+ *           example: Assignable interns retrieved successfully
+ *         code:
+ *           type: integer
+ *           example: 200
  */
 
 /**
@@ -817,6 +863,36 @@ router.get('/mentor-projects', verifyJWT, isMentorOrAdmin, projectController.get
  *         description: Internal server error
  */
 router.get('/interns', verifyJWT, isMentorOrAdmin, projectController.getInterns);
+
+/**
+ * @swagger
+ * /project-api/assignable-interns:
+ *   get:
+ *     summary: Get assignable interns
+ *     description: Retrieve active intern accounts that can be assigned to a project. Interns are assignable if they do not have an active membership in any active project. Accessible only by admin/mentor.
+ *     tags: [Project]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Assignable interns retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/AssignableInternListResponse'
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden. Only admin/mentor can access this endpoint.
+ *       500:
+ *         description: Internal server error
+ */
+router.get(
+  "/assignable-interns",
+  verifyJWT,
+  isMentorOrAdmin,
+  projectController.getAssignableInterns
+);
 
 /**
  * @swagger
