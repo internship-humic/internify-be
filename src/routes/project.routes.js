@@ -666,7 +666,6 @@ router.get('/get/:id', verifyJWT, projectController.getProjectById);
  *             description: Updated project description
  *             start_date: 2026-06-15
  *             end_date: 2026-08-20
- *             status: completed
  *     responses:
  *       200:
  *         description: Project updated successfully
