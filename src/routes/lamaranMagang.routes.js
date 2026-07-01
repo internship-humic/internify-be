@@ -441,35 +441,87 @@ router.delete('/delete/:id', verifyJWT, isAdmin, lamaranMagangController.deleteL
  * @swagger
  * /lamaran-magang-api/delete:
  *   delete:
- *     summary: Delete all internship applications, students, and their files
+ *     summary: Reset internship applications and create new active batch
+ *     description: Delete all internship applications and mahasiswa data, detach existing intern accounts from deleted application records, preserve intern accounts and their position snapshots, deactivate the previous active batch, and create one new active batch. Only admin can access this endpoint.
  *     tags: [Lamaran Magang]
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: All student data, applications, and files were successfully deleted.
+ *         description: Application data reset successfully and new batch created.
  *         content:
  *           application/json:
  *             schema:
  *               type: object
  *               properties:
+ *                 status:
+ *                   type: boolean
+ *                   example: true
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     detached_users:
+ *                       type: integer
+ *                       example: 10
+ *                     deleted_lamaran_magang:
+ *                       type: integer
+ *                       example: 25
+ *                     deleted_mahasiswa:
+ *                       type: integer
+ *                       example: 25
+ *                     deleted_files:
+ *                       type: integer
+ *                       example: 50
+ *                     failed_files:
+ *                       type: array
+ *                       items:
+ *                         type: object
+ *                         properties:
+ *                           file_path:
+ *                             type: string
+ *                             example: /uploads/cv/example.pdf
+ *                           error:
+ *                             type: string
+ *                             example: File not found
+ *                     previous_active_batch:
+ *                       type: object
+ *                       nullable: true
+ *                       properties:
+ *                         id:
+ *                           type: integer
+ *                           example: 3
+ *                         batch_number:
+ *                           type: integer
+ *                           example: 3
+ *                         is_active:
+ *                           type: boolean
+ *                           example: false
+ *                     new_active_batch:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: integer
+ *                           example: 4
+ *                         batch_number:
+ *                           type: integer
+ *                           example: 4
+ *                         is_active:
+ *                           type: boolean
+ *                           example: true
  *                 message:
  *                   type: string
- *                   example: All student data, applications, and files were successfully deleted.
+ *                   example: Data lamaran magang dan mahasiswa berhasil dibersihkan, batch baru berhasil dibuat
+ *                 code:
+ *                   type: integer
+ *                   example: 200
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden. Only admin can access this endpoint.
  *       500:
- *         description: Failed to delete all data
- *         content:
- *           application/json:
- *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Failed to delete all data.
- *                 error:
- *                   type: string
+ *         description: Failed to reset internship application data.
  */
-// router.delete("/delete", verifyJWT, lamaranMagangController.deleteAllLamaranMagang); // Method doesn't exist
+router.delete("/delete", verifyJWT, isAdmin, lamaranMagangController.deleteAllLamaranMagang);
 
 /**
  * @swagger

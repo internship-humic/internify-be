@@ -202,6 +202,10 @@ class LamaranMagangService {
 
       let generatedPassword = null;
       if (status === "diterima") {
+        // Menyimpan posisi dan kelompok peminatan intern
+        const internPosition = checkResult.data.lowongan_magang?.posisi || null;
+        const internInterestGroup = checkResult.data.lowongan_magang?.kelompok_peminatan || null;
+
         const existingUser = await prisma.user.findFirst({
           where: {
             OR: [
@@ -227,9 +231,21 @@ class LamaranMagangService {
               email: checkResult.data.mahasiswa.email,
               password: hashedPassword,
               role: "intern",
+              intern_position: internPosition,
+              intern_interest_group: internInterestGroup,
               is_active: true,
             },
           });
+        } else {
+            await prisma.user.update({
+              where: {
+                id: existingUser.id,
+              },
+              data: {
+                intern_position: existingUser.intern_position || internPosition,
+                intern_interest_group:existingUser.intern_interest_group || internInterestGroup,
+              },
+            });
         }
       }
 
@@ -262,6 +278,43 @@ class LamaranMagangService {
 
       const result = await lamaranMagangRepository.deleteById(id);
       return data(result);
+    } catch (err) {
+      return error(err);
+    }
+  }
+
+  async deleteAllLamaranMagang() {
+    try {
+      const mahasiswaList = await lamaranMagangRepository.findAllMahasiswaForCleanup();
+      const result = await lamaranMagangRepository.deleteAllLamaranMagang();
+
+      let deletedFiles = 0;
+      const failedFiles = [];
+
+      for (const mahasiswa of mahasiswaList) {
+        const files = [mahasiswa.cv_path, mahasiswa.portofolio_path];
+
+        for (const filePath of files) {
+          if (!filePath) continue;
+
+          try {
+            const fileName = path.basename(filePath);
+            await deleteFileIfExists(fileName);
+            deletedFiles += 1;
+          } catch (fileErr) {
+            failedFiles.push({
+              file_path: filePath,
+              error: fileErr.message,
+            });
+          }
+        }
+      }
+
+      return data({
+        ...result,
+        deleted_files: deletedFiles,
+        failed_files: failedFiles,
+      });
     } catch (err) {
       return error(err);
     }

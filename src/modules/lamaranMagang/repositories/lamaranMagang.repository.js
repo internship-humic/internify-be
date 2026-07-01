@@ -163,6 +163,134 @@ class LamaranMagangRepository {
     });
   }
 
+  async findAllMahasiswaForCleanup() {
+    return prisma.mahasiswa.findMany({
+      select: {
+        id: true,
+        cv_path: true,
+        portofolio_path: true,
+      },
+    });
+  }
+
+  async deleteAllLamaranMagang() {
+    return prisma.$transaction(async (tx) => {
+      const internUsers = await tx.user.findMany({
+        where: {
+          role: "intern",
+          id_lamaran_magang: {
+            not: null,
+          },
+        },
+        select: {
+          id: true,
+          intern_position: true,
+          intern_interest_group: true,
+          lamaran_magang: {
+            select: {
+              lowongan_magang: {
+                select: {
+                  posisi: true,
+                  kelompok_peminatan: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      for (const user of internUsers) {
+        const lowongan = user.lamaran_magang?.lowongan_magang;
+
+        await tx.user.update({
+          where: {
+            id: user.id,
+          },
+          data: {
+            intern_position: user.intern_position || lowongan?.posisi || null,
+            intern_interest_group:
+              user.intern_interest_group || lowongan?.kelompok_peminatan || null,
+          },
+        });
+      }
+
+      const detachedUsers = await tx.user.updateMany({
+        where: {
+          OR: [
+            {
+              id_mahasiswa: {
+                not: null,
+              },
+            },
+            {
+              id_lamaran_magang: {
+                not: null,
+              },
+            },
+          ],
+        },
+        data: {
+          id_mahasiswa: null,
+          id_lamaran_magang: null,
+        },
+      });
+
+      const deletedLamaranMagang = await tx.lamaranMagang.deleteMany({});
+      const deletedMahasiswa = await tx.mahasiswa.deleteMany({});
+
+      const latestBatch = await tx.batch.findFirst({
+        orderBy: {
+          batch_number: "desc",
+        },
+      });
+
+      const previousActiveBatch = await tx.batch.findFirst({
+        where: {
+          is_active: true,
+        },
+        orderBy: {
+          batch_number: "desc",
+        },
+      });
+
+      if (previousActiveBatch) {
+        await tx.batch.update({
+          where: {
+            id: previousActiveBatch.id,
+          },
+          data: {
+            is_active: false,
+          },
+        });
+      }
+
+      const newBatch = await tx.batch.create({
+        data: {
+          batch_number: latestBatch ? latestBatch.batch_number + 1 : 1,
+          is_active: true,
+        },
+      });
+
+      return {
+        detached_users: detachedUsers.count,
+        deleted_lamaran_magang: deletedLamaranMagang.count,
+        deleted_mahasiswa: deletedMahasiswa.count,
+        previous_active_batch: previousActiveBatch
+          ? {
+              id: previousActiveBatch.id,
+              batch_number: previousActiveBatch.batch_number,
+              is_active: false,
+            }
+          : null,
+        new_active_batch: {
+          id: newBatch.id,
+          batch_number: newBatch.batch_number,
+          is_active: newBatch.is_active,
+        },
+      };
+    });
+  }
+
   async getStatistics({ query }) {
     let where = {};
 
@@ -238,7 +366,7 @@ class LamaranMagangRepository {
       : Prisma.sql``;
 
     const data = await prisma.$queryRaw`
-      SELECT 
+      SELECT
         m.negara,
         COUNT(*) as total,
         SUM(lm.status = 'diterima') as diterima,
@@ -266,7 +394,7 @@ class LamaranMagangRepository {
       : Prisma.sql``;
 
     const data = await prisma.$queryRaw`
-      SELECT 
+      SELECT
         m.universitas,
         COUNT(*) as total,
         SUM(lm.status = 'diterima') as diterima,
