@@ -101,10 +101,6 @@ const router = express.Router();
  *           type: string
  *           format: date
  *           example: 2026-08-20
- *         status:
- *           type: string
- *           enum: [active, completed, archived]
- *           example: completed
  *     ProjectAdminSummary:
  *       type: object
  *       properties:
@@ -729,6 +725,45 @@ router.patch('/update/:id', verifyJWT, isMentorOrAdmin, projectController.update
  *         description: Internal server error
  */
 router.delete('/delete/:id', verifyJWT, isMentorOrAdmin, projectController.archiveProject);
+
+/**
+ * @swagger
+ * /project-api/complete/{id}:
+ *   patch:
+ *     summary: Mark project as completed
+ *     description: Mark an active project as completed. Completed projects are locked, so tasks and submissions can no longer be modified. The path parameter supports project ID or slug.
+ *     tags: [Project]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         schema:
+ *           oneOf:
+ *             - type: integer
+ *             - type: string
+ *         required: true
+ *         description: Project ID or slug
+ *         example: internify-platform-dev
+ *     responses:
+ *       200:
+ *         description: Project completed successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ProjectDetailResponse'
+ *       401:
+ *         description: Unauthorized
+ *       403:
+ *         description: Forbidden
+ *       404:
+ *         description: Project not found
+ *       409:
+ *         description: Project cannot be completed
+ *       500:
+ *         description: Internal server error
+ */
+router.patch('/complete/:id', verifyJWT, isMentorOrAdmin, projectController.completeProject);
 
 /**
  * @swagger
