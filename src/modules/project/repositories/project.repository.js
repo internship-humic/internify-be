@@ -331,6 +331,19 @@ class ProjectRepository {
             url_link: true,
             submitted_at: true,
             updated_at: true,
+            files: {
+              select: {
+                id: true,
+                file_path: true,
+                original_name: true,
+                mime_type: true,
+                size_bytes: true,
+                created_at: true,
+              },
+              orderBy: {
+                id: 'asc',
+              }
+            }
           },
         },
       },

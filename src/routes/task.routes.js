@@ -113,6 +113,40 @@ const router = express.Router();
  *           type: string
  *           nullable: true
  *           example: /uploads/task-submissions/report.pdf
+ *         files:
+ *           type: array
+ *           items:
+ *             type: object
+ *             properties:
+ *               id:
+ *                 type: integer
+ *                 example: 1
+ *               file_path:
+ *                 type: string
+ *                 example: /uploads/task-submissions/report-part-1.pdf
+ *               original_name:
+ *                 type: string
+ *                 nullable: true
+ *                 example: report-part-1.pdf
+ *               mime_type:
+ *                 type: string
+ *                 nullable: true
+ *                 example: application/pdf
+ *               size_bytes:
+ *                 type: integer
+ *                 nullable: true
+ *                 example: 204800
+ *               created_at:
+ *                 type: string
+ *                 format: date-time
+ *                 example: 2026-06-09T10:00:00.000Z
+ *         file_paths:
+ *           type: array
+ *           items:
+ *             type: string
+ *           example:
+ *             - /uploads/task-submissions/report-part-1.pdf
+ *             - /uploads/task-submissions/report-part-2.pdf
  *         url_link:
  *           type: string
  *           nullable: true
@@ -673,6 +707,11 @@ router.patch('/tasks/:id', verifyJWT, isMentorOrAdmin, taskController.updateTask
  */
 router.delete('/tasks/:id', verifyJWT, isMentorOrAdmin, taskController.deleteTask);
 
+const submissionUpload = taskUpload.fields([
+  { name: 'submission_files', maxCount: 20 },
+  { name: 'submission_file', maxCount: 1 },
+]);
+
 /**
  * @swagger
  * /task-api/tasks/{id}/submissions:
@@ -712,10 +751,17 @@ router.delete('/tasks/:id', verifyJWT, isMentorOrAdmin, taskController.deleteTas
  *           schema:
  *             type: object
  *             properties:
+ *               submission_files:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   format: binary
+ *                 description: Required when task submission_type is file_upload. Send this field multiple times. Max 20 PDF files, 5MB each.
  *               submission_file:
  *                 type: string
  *                 format: binary
- *                 description: Required when task submission_type is file_upload. Allowed file types are PDF. Max size is 5MB.
+ *                 deprecated: true
+ *                 description: Deprecated. Use submission_files instead.
  *               url_link:
  *                 type: string
  *                 format: uri
@@ -751,7 +797,7 @@ router.delete('/tasks/:id', verifyJWT, isMentorOrAdmin, taskController.deleteTas
 router.post(
   '/tasks/:id/submissions',
   verifyJWT,
-  taskUpload.single('submission_file'),
+  submissionUpload,
   taskUploadErrorHandler,
   taskController.submitTask
 );
@@ -780,10 +826,17 @@ router.post(
  *           schema:
  *             type: object
  *             properties:
+ *               submission_files:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                   format: binary
+ *                 description: Required when task submission_type is file_upload. Send this field multiple times. Max 20 PDF files, 5MB each.
  *               submission_file:
  *                 type: string
  *                 format: binary
- *                 description: Required when related task submission_type is file_upload. Allowed file types are PDF, DOCX, and ZIP. Max size is 5MB.
+ *                 deprecated: true
+ *                 description: Deprecated. Use submission_files instead.
  *               url_link:
  *                 type: string
  *                 format: uri
@@ -819,7 +872,7 @@ router.post(
 router.patch(
   '/submissions/:id',
   verifyJWT,
-  taskUpload.single('submission_file'),
+  submissionUpload,
   taskUploadErrorHandler,
   taskController.updateSubmission
 );

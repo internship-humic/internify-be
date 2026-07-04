@@ -426,6 +426,40 @@ const router = express.Router();
  *               type: string
  *               format: date-time
  *               example: 2026-07-20T10:00:00.000Z
+ *             files:
+ *               type: array
+ *               items:
+ *                 type: object
+ *                 properties:
+ *                   id:
+ *                     type: integer
+ *                     example: 1
+ *                   file_path:
+ *                     type: string
+ *                     example: /uploads/task-submissions/report-part-1.pdf
+ *                   original_name:
+ *                     type: string
+ *                     nullable: true
+ *                     example: report-part-1.pdf
+ *                   mime_type:
+ *                     type: string
+ *                     nullable: true
+ *                     example: application/pdf
+ *                   size_bytes:
+ *                     type: integer
+ *                     nullable: true
+ *                     example: 204800
+ *                   created_at:
+ *                     type: string
+ *                     format: date-time
+ *                     example: 2026-07-20T10:00:00.000Z
+ *             file_paths:
+ *               type: array
+ *               items:
+ *                 type: string
+ *                 example:
+ *                   - /uploads/task-submissions/report-part-1.pdf
+ *                   - /uploads/task-submissions/report-part-2.pdf
  *             updated_at:
  *               type: string
  *               format: date-time
