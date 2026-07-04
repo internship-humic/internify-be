@@ -17,9 +17,25 @@ const getActor = (req) => ({
   email: req.email,
 });
 
-const cleanupUploadedFile = (file) => {
-  if (file?.path && fs.existsSync(file.path)) {
-    fs.unlinkSync(file.path);
+const getUploadedSubmissionFiles = (req) => {
+  const multipleFiles = Array.isArray(req.files?.submission_files)
+    ? req.files.submission_files
+    : [];
+
+  const legacyFiles = Array.isArray(req.files?.submission_file)
+    ? req.files.submission_file
+    : [];
+
+  const singleFile = req.file ? [req.file] : [];
+
+  return [...multipleFiles, ...legacyFiles, ...singleFile];
+};
+
+const cleanupUploadedFiles = (files = []) => {
+  for (const file of files) {
+    if (file?.path && fs.existsSync(file.path)) {
+      fs.unlinkSync(file.path);
+    }
   }
 };
 
@@ -171,11 +187,13 @@ class TaskController {
   }
 
   async submitTask(req, res) {
+    const uploadedFiles = getUploadedSubmissionFiles(req);
+
     try {
       const validatePayload = isValidPayload(req.body, submitTaskModel);
 
       if (validatePayload.err) {
-        cleanupUploadedFile(req.file);
+        cleanupUploadedFiles(uploadedFiles);
 
         return response(
           res,
@@ -190,19 +208,19 @@ class TaskController {
       const result = await taskService.submitTask(
         req.params.id,
         validatePayload.data,
-        req.file,
+        uploadedFiles,
         actor,
         req.query.project || req.query.id_project
       );
 
       if (result.err) {
-        cleanupUploadedFile(req.file);
+        cleanupUploadedFiles(uploadedFiles);
         return response(res, 'fail', result);
       }
 
       return response(res, 'success', result, 'Task submitted successfully', SUCCESS.OK);
     } catch (err) {
-      cleanupUploadedFile(req.file);
+      cleanupUploadedFiles(uploadedFiles);
 
       return response(
         res,
@@ -215,11 +233,13 @@ class TaskController {
   }
 
   async updateSubmission(req, res) {
+    const uploadedFiles = getUploadedSubmissionFiles(req);
+
     try {
       const validatePayload = isValidPayload(req.body, updateSubmissionModel);
 
       if (validatePayload.err) {
-        cleanupUploadedFile(req.file);
+        cleanupUploadedFiles(uploadedFiles);
 
         return response(
           res,
@@ -234,18 +254,18 @@ class TaskController {
       const result = await taskService.updateSubmission(
         req.params.id,
         validatePayload.data,
-        req.file,
+        uploadedFiles,
         actor
       );
 
       if (result.err) {
-        cleanupUploadedFile(req.file);
+        cleanupUploadedFiles(uploadedFiles);
         return response(res, 'fail', result);
       }
 
       return response(res, 'success', result, 'Submission updated successfully', SUCCESS.OK);
     } catch (err) {
-      cleanupUploadedFile(req.file);
+      cleanupUploadedFiles(uploadedFiles);
 
       return response(
         res,

@@ -257,7 +257,7 @@ class TaskService {
     }
   }
 
-  async submitTask(idTask, payload, file, actor = {}, projectIdentifier = null) {
+  async submitTask(idTask, payload, files = [], actor = {}, projectIdentifier = null) {
     try {
       if (!idTask) {
         return error(new BadRequestError('Task ID or slug is required'));
@@ -288,21 +288,29 @@ class TaskService {
         id_user: parseInt(actor.id),
       };
 
+      let filesData = [];
+
       if (task.submission_type === 'file_upload') {
-        if (!file) {
+        if (!files || files.length === 0) {
           return error(new BadRequestError('Submission file is required for this task'));
+        }
+
+        if (files.length > 20) {
+          return error(new BadRequestError('Maximum 20 submission files are allowed'));
         }
 
         if (payload.url_link) {
           return error(new BadRequestError('URL link is not allowed for file upload task'));
         }
 
-        submissionData.file_path = `/uploads/task-submissions/${file.filename}`;
+        filesData = this.mapUploadedSubmissionFiles(files);
+
+        submissionData.file_path = filesData[0]?.file_path || null;
         submissionData.url_link = null;
       }
 
       if (task.submission_type === 'url_link') {
-        if (file) {
+        if (files && files.length > 0) {
           return error(new BadRequestError('File upload is not allowed for URL link task'));
         }
 
@@ -319,10 +327,17 @@ class TaskService {
       let submission;
 
       if (existingSubmission) {
-        this.deleteLocalSubmissionFile(existingSubmission.file_path);
-        submission = await taskRepository.updateSubmission(existingSubmission.id, submissionData);
+        const oldFilePaths = this.getSubmissionFilePaths(existingSubmission);
+
+        submission = await taskRepository.updateSubmission(
+          existingSubmission.id,
+          submissionData,
+          task.submission_type === 'file_upload' ? filesData : []
+        );
+
+        this.deleteLocalSubmissionFiles(oldFilePaths);
       } else {
-        submission = await taskRepository.createSubmission(submissionData);
+        submission = await taskRepository.createSubmission(submissionData, filesData);
       }
 
       const projectDetails = await taskRepository.findProjectById(task.id_project);
@@ -346,7 +361,7 @@ class TaskService {
     }
   }
 
-  async updateSubmission(idSubmission, payload, file, actor = {}) {
+  async updateSubmission(idSubmission, payload, files = [], actor = {}) {
     try {
       if (!this.isPositiveInteger(idSubmission)) {
         return error(new BadRequestError('Submission ID must be a valid number'));
@@ -380,22 +395,29 @@ class TaskService {
       }
 
       const updateData = {};
+      let filesData = null;
 
       if (submission.task.submission_type === 'file_upload') {
-        if (!file) {
+        if (!files || files.length === 0) {
           return error(new BadRequestError('Submission file is required for this task'));
+        }
+
+        if (files.length > 20) {
+          return error(new BadRequestError('Maximum 20 submission files are allowed'));
         }
 
         if (payload.url_link) {
           return error(new BadRequestError('URL link is not allowed for file upload task'));
         }
 
-        updateData.file_path = `/uploads/task-submissions/${file.filename}`;
+        filesData = this.mapUploadedSubmissionFiles(files);
+
+        updateData.file_path = filesData[0]?.file_path || null;
         updateData.url_link = null;
       }
 
       if (submission.task.submission_type === 'url_link') {
-        if (file) {
+        if (files && files.length > 0) {
           return error(new BadRequestError('File upload is not allowed for URL link task'));
         }
 
@@ -403,16 +425,20 @@ class TaskService {
           return error(new BadRequestError('URL link is required for this task'));
         }
 
+        filesData = [];
         updateData.file_path = null;
         updateData.url_link = payload.url_link;
       }
 
-      this.deleteLocalSubmissionFile(submission.file_path);
+      const oldFilePaths = this.getSubmissionFilePaths(submission);
 
       const updatedSubmission = await taskRepository.updateSubmission(
         idSubmission,
-        updateData
+        updateData,
+        filesData
       );
+
+      this.deleteLocalSubmissionFiles(oldFilePaths);
 
       return data(this.mapSubmission(updatedSubmission));
     } catch (err) {
@@ -455,7 +481,7 @@ class TaskService {
 
       await taskRepository.deleteSubmission(idSubmission);
 
-      this.deleteLocalSubmissionFile(submission.file_path);
+      this.deleteLocalSubmissionFiles(this.getSubmissionFilePaths(submission));
 
       return data(null);
     } catch (err) {
@@ -582,11 +608,28 @@ class TaskService {
   mapSubmission(submission) {
     if (!submission) return null;
 
+    const files = Array.isArray(submission.files)
+      ? submission.files.map((file) => ({
+          id: file.id,
+          file_path: file.file_path,
+          original_name: file.original_name || null,
+          mime_type: file.mime_type || null,
+          size_bytes: file.size_bytes || null,
+          created_at: file.created_at || null,
+        }))
+      : [];
+
     return {
       id: submission.id,
       id_task: submission.id_task,
       id_user: submission.id_user,
+
+      // Backward compatibility when only file_path is available (1 file per submission)
       file_path: submission.file_path,
+      // Multi-file fields
+      files,
+      file_paths: files.map((file) => file.file_path),
+
       url_link: submission.url_link,
       submitted_at: submission.submitted_at,
       updated_at: submission.updated_at,
@@ -652,6 +695,39 @@ class TaskService {
       },
       submissions: mappedSubmissions,
     };
+  }
+
+  mapUploadedSubmissionFiles(files = []) {
+    return files.map((file) => ({
+      file_path: `/uploads/task-submissions/${file.filename}`,
+      original_name: file.originalname || null,
+      mime_type: file.mimetype || null,
+      size_bytes: file.size || null,
+    }));
+  }
+
+  getSubmissionFilePaths(submission) {
+    const filePaths = [];
+
+    if (Array.isArray(submission?.files)) {
+      for (const file of submission.files) {
+        if (file?.file_path) {
+          filePaths.push(file.file_path);
+        }
+      }
+    }
+
+    if (filePaths.length === 0 && submission?.file_path) {
+      filePaths.push(submission.file_path);
+    }
+
+    return [...new Set(filePaths)];
+  }
+
+  deleteLocalSubmissionFiles(filePaths = []) {
+    for (const filePath of filePaths) {
+      this.deleteLocalSubmissionFile(filePath);
+    }
   }
 
   deleteLocalSubmissionFile(filePath) {

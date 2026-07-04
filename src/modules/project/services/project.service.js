@@ -523,6 +523,8 @@ class ProjectService {
           submission_details: submission ? {
             id: submission.id,
             file_path: submission.file_path,
+            files: submission.files || [],
+            file_paths: (submission.files || []).map((file) => file.file_path),
             url_link: submission.url_link,
             submitted_at: submission.submitted_at,
             updated_at: submission.updated_at,

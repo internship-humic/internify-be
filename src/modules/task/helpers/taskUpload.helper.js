@@ -63,7 +63,7 @@ const taskUploadErrorHandler = (err, _req, res, next) => {
         status: false,
         data: null,
         message: {
-          [err.field]: `Field '${err.field}' cannot have more than 1 file.`,
+          [err.field]: `Field '${err.field}' exceeds the allowed file count or is not allowed.`,
         },
         code: 400,
       });
