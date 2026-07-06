@@ -7,9 +7,12 @@ const BASE_URL = 'http://localhost:9000';
 async function runTests() {
   console.log('=== STARTING INTEGRATION TESTS FOR NOTIFICATION SYSTEM ===\n');
 
-  // 0. Clean up existing memberships for rafi@student.com (user ID 1) to allow project assignment
-  console.log('0. Cleaning up existing project memberships for rafi@student.com...');
+  // 0. Clean up existing memberships and notifications for rafi@student.com (user ID 1)
+  console.log('0. Cleaning up existing project memberships and notifications for rafi@student.com...');
   await prisma.projectMember.deleteMany({
+    where: { id_user: 1 }
+  });
+  await prisma.notification.deleteMany({
     where: { id_user: 1 }
   });
   console.log('   Cleanup successful!\n');

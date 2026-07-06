@@ -28,6 +28,10 @@ const router = express.Router();
  *         message:
  *           type: string
  *           example: "Mentor telah menambahkan tugas baru."
+ *         link:
+ *           type: string
+ *           nullable: true
+ *           example: "/intern/projects/some-project-slug/some-task-slug"
  *         is_read:
  *           type: boolean
  *           example: false
