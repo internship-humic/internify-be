@@ -287,7 +287,7 @@ router.get('/detail/:id', verifyJWT, certificateController.getCertificateDetail)
  * @swagger
  * /certificate-api/project/{id_project}:
  *   get:
- *     summary: Get certificates issued for a specific project (Admin only)
+ *     summary: Get certificates issued for a specific project (Admin/Mentor only)
  *     description: Admin/Mentor can retrieve all certificates issued to interns for a specific project.
  *     tags: [Certificate]
  *     security:
@@ -324,11 +324,11 @@ router.get('/detail/:id', verifyJWT, certificateController.getCertificateDetail)
  *       401:
  *         description: Unauthorized
  *       403:
- *         description: Forbidden (Admin only)
+ *         description: Forbidden (Admin/Mentor only)
  *       500:
  *         description: Internal server error
  */
-router.get('/project/:id_project', verifyJWT, isAdmin, certificateController.getProjectCertificates);
+router.get('/project/:id_project', verifyJWT, isMentorOrAdmin, certificateController.getProjectCertificates);
 /**
  * @swagger
  * /certificate-api/verify-uuid/{uuid}:
