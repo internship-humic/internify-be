@@ -244,7 +244,25 @@ class AuthService {
         }
 
         const updateData = {};
-        if (full_name) updateData.full_name = full_name;
+        if (full_name !== undefined) {
+          const nextFullName = full_name.trim();
+          const currentFullName = existingUser.full_name?.trim();
+
+          if (!nextFullName) {
+            return error(new BadRequestError('Nama lengkap tidak boleh kosong'));
+          }
+
+          if (nextFullName !== currentFullName) {
+            if (existingUser.changes >= 1) {
+              return error(new ConflictError('Nama hanya dapat diubah satu kali'));
+            }
+
+            updateData.full_name = nextFullName;
+            updateData.changes = {
+              increment: 1,
+            };
+          }
+        }
         if (email) updateData.email = email;
         if (hashedPassword) updateData.password = hashedPassword;
         if (professional_bio !== undefined) updateData.professional_bio = professional_bio;
