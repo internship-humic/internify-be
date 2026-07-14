@@ -286,7 +286,14 @@ class CertificateService {
       return data({
         uuid: certificate.uuid,
         intern_name: certificate.user ? certificate.user.full_name : null,
-        project_name: certificate.project ? certificate.project.project_name : null,
+        project: certificate.project ? {
+          id: certificate.project.id,
+          project_name: certificate.project.project_name,
+          description: certificate.project.description,
+          certificate_template: certificate.project.certificate_template,
+          start_date: certificate.project.start_date,
+          end_date: certificate.project.end_date,
+        } : null,
         created_at: certificate.issued_at,
       });
     } catch (err) {
@@ -354,6 +361,8 @@ class CertificateService {
         project_name: cert.project.project_name,
         description: cert.project.description,
         certificate_template: cert.project.certificate_template,
+        start_date: cert.project.start_date,
+        end_date: cert.project.end_date,
       } : null,
     };
   }

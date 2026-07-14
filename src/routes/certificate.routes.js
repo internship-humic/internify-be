@@ -55,6 +55,14 @@ const router = express.Router();
  *             description:
  *               type: string
  *               example: "Project to develop features of the Internify web app"
+ *             start_date:
+ *               type: string
+ *               format: date
+ *               example: "2026-07-10"
+ *             end_date:
+ *               type: string
+ *               format: date
+ *               example: "2026-08-10"
  *     CertificateClaimRequest:
  *       type: object
  *       required:
@@ -365,9 +373,26 @@ router.get('/project/:id_project', verifyJWT, isMentorOrAdmin, certificateContro
  *                     intern_name:
  *                       type: string
  *                       example: "Rafi Athallah"
- *                     project_name:
- *                       type: string
- *                       example: "Internify Platform Dev"
+ *                     project:
+ *                       type: object
+ *                       properties:
+ *                         id:
+ *                           type: integer
+ *                           example: 2
+ *                         project_name:
+ *                           type: string
+ *                           example: "Internify Platform Dev"
+ *                         description:
+ *                           type: string
+ *                           example: "Project to develop features of the Internify web app"
+ *                         start_date:
+ *                           type: string
+ *                           format: date
+ *                           example: "2026-07-10"
+ *                         end_date:
+ *                           type: string
+ *                           format: date
+ *                           example: "2026-08-10"
  *                     created_at:
  *                       type: string
  *                       format: date-time
