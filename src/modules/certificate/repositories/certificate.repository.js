@@ -129,6 +129,8 @@ class CertificateRepository {
           project_name: true,
           description: true,
           certificate_template: true,
+          start_date: true,
+          end_date: true,
         },
       },
     };
