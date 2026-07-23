@@ -138,9 +138,10 @@ async function main() {
   // 6. Feedback
   await prisma.feedback.createMany({
     data: [
-      { nama: 'Budi Utomo', universitas: 'Institut Teknologi Bandung', pesan: 'Pengalaman magang yang luar biasa! Mentornya ramah dan proyeknya menantang.', batch: 1, posisi: 'Web Developer', tahun: 2025, image_path: 'https://placehold.co/150' },
-      { nama: 'Siti Aminah', universitas: 'Universitas Indonesia', pesan: 'Mendapatkan banyak wawasan praktis tentang UI/UX prototyping di industri nyata.', batch: 2, posisi: 'UI/UX Designer', tahun: 2025, image_path: 'https://placehold.co/150' },
-      { nama: 'Andi Wijaya', universitas: 'Universitas Gadjah Mada', pesan: 'Sangat direkomendasikan bagi mahasiswa yang ingin belajar data engineering dengan benar.', batch: 2, posisi: 'Data Analyst', tahun: 2026, image_path: 'https://placehold.co/150' }
+      { nama: 'Muhammad Zhafran Ilham', universitas: 'Universitas Telkom Bandung', pesan: 'Pengalaman develelop langsung yang berharga serta experience tersendiri juga dalam membangun teamwork', batch: 6, posisi: 'Backend Developer', tahun: 2026, image_path: 'https://placehold.co/150' },
+      { nama: 'Anom Ayu Radhaswasti', universitas: 'Universitas Telkom Bandung', pesan: 'Pengalaman yang membuka wawasan baru mengenai dunia kerja profesional, mulai dari proses pengembangan proyek hingga pentingnya komunikasi dan kerja sama dalam tim.', batch: 6, posisi: 'UI/UX Designer', tahun: 2026, image_path: 'https://placehold.co/150' },
+      { nama: 'Muhammad Rafi Athallah', universitas: 'Universitas Telkom Bandung' ,pesan: 'Ilmu adalah fondasi utama yang sangat penting untuk membuka wawasan, mempertajam pola pikir, serta menjamin masa depan yang lebih cerah dan penuh dengan peluang yang luas.', batch: 6, posisi: 'Backend Developer', tahun: 2026, image_path: 'https://placehold.co/150' },
+      { nama: 'Kemas M. Aryadary Rasyad', universitas: 'Universitas Telkom Bandung' ,pesan: 'Bagi saya, pengalaman magang di humic akan menjadi bekal saya untuk pengalaman dunia kerja profesional kedepannya', batch: 6, posisi: 'Frontend Developer', tahun: 2026, image_path: 'https://placehold.co/150' },
     ]
   });
 
