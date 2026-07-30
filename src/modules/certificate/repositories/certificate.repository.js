@@ -107,6 +107,24 @@ class CertificateRepository {
     });
   }
 
+  async maxSequenceByProject(id_project) {
+    const certificates = await prisma.certificate.findMany({
+      // Menyebabkan collision certificate pada setiap projek, jadinya generate sertifikat sementara bersifat global [Kemas]
+      // where: { id_project: parseInt(id_project) },
+      select: { certificate_no: true },
+    });
+
+    if (certificates.length === 0) return 0;
+
+    const sequences = certificates.map((c) => {
+      const parts = c.certificate_no.split('/');
+      const last = parseInt(parts[parts.length - 1]);
+      return isNaN(last) ? 0 : last;
+    });
+
+    return Math.max(...sequences);
+  }
+
   async updateProjectTemplate(id_project, templatePath) {
     return prisma.project.update({
       where: { id: parseInt(id_project) },
