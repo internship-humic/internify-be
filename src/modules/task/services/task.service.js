@@ -56,7 +56,7 @@ class TaskService {
         project.id,
         "Tugas Baru Ditambahkan",
         `Mentor telah membuat tugas baru: '${task.title}' di proyek '${project.project_name}'.`,
-        `/intern/projects/${project.slug}/${task.slug}`
+        `/internship/projects/${project.slug}/${task.slug}`
       ).catch(err => console.error("Failed to send task creation notifications:", err));
 
       return data(this.mapTask(task));
