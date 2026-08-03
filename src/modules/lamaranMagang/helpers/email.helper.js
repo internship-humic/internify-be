@@ -71,7 +71,7 @@ const sendStatusEmail = async (lamaran, status, generatedPassword = null) => {
               : `<p style="margin: 5px 0;"><strong>Password:</strong> Gunakan password akun portal Anda sebelumnya.</p>`
           }
           <p style="margin: 5px 0;">
-            <strong>Portal Intern: </strong> <a href="..." style="color: #007bff;"> ... </a>
+            <strong>Portal Intern: </strong> <a href="http://internify.humicprototyping.net/internship" style="color: #007bff;"> http://internify.humicprototyping.net/internship </a>
           </p>
 
           <p style="margin-bottom: 0; font-size: 13px; color: #555; font-family: sans-serif;">

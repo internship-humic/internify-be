@@ -98,7 +98,7 @@ class ProjectService {
           idUser,
           "Diterima ke Proyek",
           `Anda telah bergabung ke proyek '${project.project_name}'.`,
-          `/intern/projects/${project.slug}`
+          `/internship/projects/${project.slug}`
         ).catch(err => console.error("Failed to send project assignment notification:", err));
       }
 
@@ -713,7 +713,7 @@ class ProjectService {
         id_user,
         "Diterima ke Proyek",
         `Anda telah bergabung ke proyek '${project.project_name}'.`,
-        `/intern/projects/${project.slug}`
+        `/internship/projects/${project.slug}`
       ).catch(err => console.error("Failed to send project assignment notification:", err));
 
       return data(membership);
