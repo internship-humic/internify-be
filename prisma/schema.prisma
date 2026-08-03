@@ -359,12 +359,13 @@ enum SubmissionType {
 }
 
 model Certificate {
-    id             Int      @id @default(autoincrement())
-    uuid           String   @unique @default(uuid()) @db.VarChar(36)
-    id_project     Int
-    id_user        Int
-    certificate_no String   @unique @db.VarChar(255)
-    issued_at      DateTime @default(now())
+    id              Int      @id @default(autoincrement())
+    uuid            String   @unique @default(uuid()) @db.VarChar(36)
+    id_project      Int
+    id_user         Int
+    certificate_no  String   @unique @db.VarChar(255)
+    intern_position String?  @db.VarChar(255)
+    issued_at       DateTime @default(now())
 
     project Project @relation(fields: [id_project], references: [id], map: "certificate_id_project_foreign")
     user    User    @relation(fields: [id_user], references: [id], map: "certificate_id_user_foreign")

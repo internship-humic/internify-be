@@ -89,6 +89,21 @@ class CertificateRepository {
           },
           select: {
             id: true,
+            user: {
+              select: {
+                id: true,
+                intern_position: true,
+                lamaran_magang: {
+                  select: {
+                    lowongan_magang: {
+                      select: {
+                        posisi: true
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
         },
       },

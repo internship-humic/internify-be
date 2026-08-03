@@ -27,6 +27,10 @@ const router = express.Router();
  *         certificate_no:
  *           type: string
  *           example: "CERT/20260609/PRJ2/USR5"
+ *         intern_position:
+ *           type: string
+ *           nullable: true
+ *           example: "Backend Developer"
  *         issued_at:
  *           type: string
  *           format: date-time
@@ -45,6 +49,7 @@ const router = express.Router();
  *               example: "rafi@student.com"
  *             intern_position:
  *               type: string
+ *               nullable: true
  *               example: "Backend Developer"
  *         project:
  *           type: object
@@ -376,6 +381,10 @@ router.get('/project/:id_project', verifyJWT, isMentorOrAdmin, certificateContro
  *                     intern_name:
  *                       type: string
  *                       example: "Rafi Athallah"
+ *                     intern_position:
+ *                       type: string
+ *                       nullable: true
+ *                       example: "Backend Developer"
  *                     project:
  *                       type: object
  *                       properties:
