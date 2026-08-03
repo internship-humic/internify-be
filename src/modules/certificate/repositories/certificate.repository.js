@@ -139,6 +139,7 @@ class CertificateRepository {
           id: true,
           full_name: true,
           email: true,
+          intern_position: true,
         },
       },
       project: {
