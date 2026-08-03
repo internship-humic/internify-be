@@ -43,6 +43,9 @@ const router = express.Router();
  *             email:
  *               type: string
  *               example: "rafi@student.com"
+ *             intern_position:
+ *               type: string
+ *               example: "Backend Developer"
  *         project:
  *           type: object
  *           properties:
@@ -385,6 +388,9 @@ router.get('/project/:id_project', verifyJWT, isMentorOrAdmin, certificateContro
  *                         description:
  *                           type: string
  *                           example: "Project to develop features of the Internify web app"
+ *                         intern_position:
+ *                           type: string
+ *                           example: "Backend Developer"
  *                         start_date:
  *                           type: string
  *                           format: date

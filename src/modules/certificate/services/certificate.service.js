@@ -291,6 +291,7 @@ class CertificateService {
         project: certificate.project ? {
           id: certificate.project.id,
           project_name: certificate.project.project_name,
+          intern_position: certificate.user ? certificate.user.intern_position : null,
           description: certificate.project.description,
           certificate_template: certificate.project.certificate_template,
           start_date: certificate.project.start_date,
@@ -357,6 +358,7 @@ class CertificateService {
         id: cert.user.id,
         full_name: cert.user.full_name,
         email: cert.user.email,
+        intern_position: cert.user.intern_position,
       } : null,
       project: cert.project ? {
         id: cert.project.id,
