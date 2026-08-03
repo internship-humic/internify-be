@@ -67,11 +67,13 @@ class CertificateService {
 
       const count = await certificateRepository.maxSequenceByProject(id_project);
       const certificateNo = `No.${fullYear}/SPI3/CERT/${dateString}/${count + 1}`;
+      const internPosition = this.getInternPositionFromProjectInfo(projectInfo);
 
       const certificateData = {
         id_project: parseInt(id_project),
         id_user: parseInt(actor.id),
         certificate_no: certificateNo,
+        intern_position: internPosition,
         issued_at: now,
       };
 
@@ -147,7 +149,10 @@ class CertificateService {
           );
         }
 
-        validatedUsers.push(userId);
+        validatedUsers.push({
+          id: userId,
+          intern_position: this.getInternPositionFromProjectInfo(projectInfo),
+        });
       }
 
       const generatedCertificates = [];
@@ -160,13 +165,14 @@ class CertificateService {
 
       let currentCount = await certificateRepository.maxSequenceByProject(id_project);
 
-      for (const userId of validatedUsers) {
+      for (const user of validatedUsers) {
         currentCount++;
         const certificateNo = `No.${fullYear}/SPI3/CERT/${dateString}/${currentCount}`;
         const certificateData = {
           id_project: parseInt(id_project),
-          id_user: parseInt(userId),
+          id_user: parseInt(user.id),
           certificate_no: certificateNo,
+          intern_position: user.intern_position,
           issued_at: now,
         };
 
@@ -288,10 +294,10 @@ class CertificateService {
       return data({
         uuid: certificate.uuid,
         intern_name: certificate.user ? certificate.user.full_name : null,
+        intern_position: certificate.intern_position || null,
         project: certificate.project ? {
           id: certificate.project.id,
           project_name: certificate.project.project_name,
-          intern_position: certificate.user ? certificate.user.intern_position : null,
           description: certificate.project.description,
           certificate_template: certificate.project.certificate_template,
           start_date: certificate.project.start_date,
@@ -358,7 +364,7 @@ class CertificateService {
         id: cert.user.id,
         full_name: cert.user.full_name,
         email: cert.user.email,
-        intern_position: cert.user.intern_position,
+        intern_position: cert.user.intern_position || null,
       } : null,
       project: cert.project ? {
         id: cert.project.id,
@@ -369,6 +375,16 @@ class CertificateService {
         end_date: cert.project.end_date,
       } : null,
     };
+  }
+
+  getInternPositionFromProjectInfo(projectInfo) {
+    const user = projectInfo?.members?.[0]?.user;
+
+    return (
+      user?.intern_position ||
+      user?.lamaran_magang?.lowongan_magang?.posisi ||
+      null
+    );
   }
 }
 
