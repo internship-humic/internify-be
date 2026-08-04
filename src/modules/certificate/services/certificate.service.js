@@ -359,6 +359,7 @@ class CertificateService {
       id_project: cert.id_project,
       id_user: cert.id_user,
       certificate_no: cert.certificate_no,
+      intern_position: cert.intern_position || null,
       issued_at: cert.issued_at,
       user: cert.user ? {
         id: cert.user.id,
