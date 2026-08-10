@@ -3,6 +3,7 @@ const express = require('express');
 const http = require('http');
 const { initSocket } = require('./helpers/socket/socket_connection');
 const cors = require('cors');
+const helmet = require('helmet');
 const path = require('path');
 const adminRoutes = require('./routes/admin.routes');
 const authRoutes = require('./routes/auth.routes');
@@ -23,8 +24,17 @@ const setupSwaggerDocs = require('./docs/swagger');
 const PORT = process.env.PORT;
 const app = express();
 
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,http://localhost:3000').split(',');
+
 const corsOptions = {
-  origin: true,
+  origin: (origin, callback) => {
+    // allow requests with no origin (like mobile apps or curl requests) or origins in allowedOrigins
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS policy'));
+    }
+  },
   methods: ["GET", "HEAD", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
   credentials: true,
   allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
@@ -36,12 +46,22 @@ const uploadDir = process.env.NODE_ENV === 'production'
   ? '/tmp/uploads'
   : path.join(__dirname, 'uploads');
 
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: "cross-origin" },
+  contentSecurityPolicy: false,
+}));
+
 app.options('*', cors(corsOptions));
 
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 app.use(cors(corsOptions));
 
-app.use("/uploads", express.static(uploadDir), (req, res, next) => {
+app.use("/uploads", express.static(uploadDir, {
+  setHeaders: (res) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Disposition", "inline");
+  },
+}), (req, res, next) => {
   if (!res.headersSent) {
     res.status(404).json({
       status: false,
@@ -74,6 +94,24 @@ app.use((req, res) => {
     status: false,
     message: `Route not found: ${req.method} ${req.path}`,
     code: 404
+  });
+});
+
+app.use((err, req, res, next) => {
+  const statusCode = err.status || err.statusCode || 500;
+  const message = process.env.NODE_ENV === 'production' && statusCode === 500
+    ? 'Internal Server Error'
+    : err.message || 'Unexpected server error';
+
+  if (statusCode === 500) {
+    console.error('[Unhandled Error]:', err);
+  }
+
+  res.status(statusCode).json({
+    status: false,
+    data: null,
+    message,
+    code: statusCode,
   });
 });
 

@@ -28,12 +28,11 @@ class AuthController {
       if (result.err) {
         return response(res, 'fail', result);
       }
-      console.log(result.data.token)
       res.cookie("token", result.data.token, {
         httpOnly: true,
         secure: true,
-        sameSite: 'None',
-        maxAge: 7 * 24 * 60 * 60,
+        sameSite: 'Lax',
+        maxAge: 7 * 24 * 60 * 60 * 1000,
       });
 
       return response(res, 'success', result, 'Login berhasil', SUCCESS.OK);
@@ -64,6 +63,11 @@ class AuthController {
 
   async logout(req, res) {
     try {
+      res.clearCookie("token", {
+        httpOnly: true,
+        secure: true,
+        sameSite: 'Lax',
+      });
       return response(res, 'success', data(), 'Logout berhasil', SUCCESS.OK);
     } catch (err) {
       return response(res, 'fail', error(new InternalServerError(err.message)), 'Terjadi kesalahan yang tidak terduga', ERROR.INTERNAL_ERROR);
