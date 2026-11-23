@@ -1,20 +1,12 @@
 require('dotenv').config();
-const nodemailer = require('nodemailer');
+const {Resend} = require('resend');
 
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.AUTH_EMAIL,
-    pass: process.env.AUTH_PASSWORD,
-  },
-});
+if (!process.env.RESEND_API_KEY) {
+  console.log('Error setup email: RESEND_API_KEY belum diatur di .env');
+} else {
+  console.log('Server siap mengirim email (Resend)');
+}
 
-transporter.verify((error) => {
-  if (error) {
-    console.log('Error setup email:', error);
-  } else {
-    console.log('Server siap mengirim email');
-  }
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
-module.exports = transporter;
+module.exports = resend;
