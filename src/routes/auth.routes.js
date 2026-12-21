@@ -135,9 +135,6 @@ router.post("/login", authLimiter, authController.login);
  *                             status:
  *                               type: string
  *                               example: "diterima"
- *                             batch:
- *                               type: integer
- *                               example: 3
  *                             created_at:
  *                               type: string
  *                               format: date-time
@@ -237,7 +234,6 @@ router.post("/login", authLimiter, authController.login);
  *                       id_mahasiswa: 1
  *                       id_lowongan_magang: "LOW-001"
  *                       status: "diterima"
- *                       batch: 3
  *                       created_at: "2026-07-10T22:45:24.186Z"
  *                       update_at: "2026-07-10T22:45:24.185Z"
  *                       lowongan_magang:

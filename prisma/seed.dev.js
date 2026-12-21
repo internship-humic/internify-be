@@ -212,28 +212,28 @@ async function main() {
 
   // 11. LamaranMagang
   const lamaran1 = await prisma.lamaranMagang.create({
-    data: { id_mahasiswa: mhs1.id, id_lowongan_magang: lowongan1.id, status: 'diterima', batch: batch3.id, update_at: new Date() }
+    data: { id_mahasiswa: mhs1.id, id_lowongan_magang: lowongan1.id, status: 'diterima', update_at: new Date() }
   });
   const lamaran2 = await prisma.lamaranMagang.create({
-    data: { id_mahasiswa: mhs2.id, id_lowongan_magang: lowongan2.id, status: 'diterima', batch: batch3.id, update_at: new Date() }
+    data: { id_mahasiswa: mhs2.id, id_lowongan_magang: lowongan2.id, status: 'diterima', update_at: new Date() }
   });
   const lamaran3 = await prisma.lamaranMagang.create({
-    data: { id_mahasiswa: mhs3.id, id_lowongan_magang: lowongan3.id, status: 'diterima', batch: batch3.id, update_at: new Date() }
+    data: { id_mahasiswa: mhs3.id, id_lowongan_magang: lowongan3.id, status: 'diterima', update_at: new Date() }
   });
   const lamaran4 = await prisma.lamaranMagang.create({
-    data: { id_mahasiswa: mhs4.id, id_lowongan_magang: lowongan1.id, status: 'diterima', batch: batch3.id, update_at: new Date() }
+    data: { id_mahasiswa: mhs4.id, id_lowongan_magang: lowongan1.id, status: 'diterima', update_at: new Date() }
   });
   const lamaran5 = await prisma.lamaranMagang.create({
-    data: { id_mahasiswa: mhs5.id, id_lowongan_magang: lowongan1.id, status: 'diterima', batch: batch3.id, update_at: new Date() }
+    data: { id_mahasiswa: mhs5.id, id_lowongan_magang: lowongan1.id, status: 'diterima', update_at: new Date() }
   });
   const lamaran6 = await prisma.lamaranMagang.create({
-    data: { id_mahasiswa: mhs6.id, id_lowongan_magang: lowongan3.id, status: 'diterima', batch: batch3.id, update_at: new Date() }
+    data: { id_mahasiswa: mhs6.id, id_lowongan_magang: lowongan3.id, status: 'diterima', update_at: new Date() }
   });
   const lamaran7 = await prisma.lamaranMagang.create({
-    data: { id_mahasiswa: mhs7.id, id_lowongan_magang: lowongan2.id, status: 'diterima', batch: batch3.id, update_at: new Date() }
+    data: { id_mahasiswa: mhs7.id, id_lowongan_magang: lowongan2.id, status: 'diterima', update_at: new Date() }
   });
   const lamaran8 = await prisma.lamaranMagang.create({
-    data: { id_mahasiswa: mhs8.id, id_lowongan_magang: lowongan1.id, status: 'diterima', batch: batch3.id, update_at: new Date() }
+    data: { id_mahasiswa: mhs8.id, id_lowongan_magang: lowongan1.id, status: 'diterima', update_at: new Date() }
   });
 
   // 12. Task

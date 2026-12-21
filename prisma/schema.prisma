@@ -48,19 +48,16 @@ model LamaranMagang {
     id_mahasiswa       Int
     id_lowongan_magang String        @db.VarChar(255)
     status             StatusLamaran
-    batch              Int?
 
     created_at DateTime @default(now())
     update_at  DateTime
 
     user            User?
-    batch_data      Batch?         @relation(fields: [batch], references: [id], map: "lamaran_magang_batch_foreign")
     mahasiswa       Mahasiswa      @relation(fields: [id_mahasiswa], references: [id], map: "lamaran_magang_id_mahasiswa_foreign")
     lowongan_magang LowonganMagang @relation(fields: [id_lowongan_magang], references: [id], map: "lamaran_magang_id_lowongan_magang_foreign")
 
     @@index([id_mahasiswa], map: "lamaran_magang_id_mahasiswa_foreign")
     @@index([id_lowongan_magang], map: "lamaran_magang_id_lowongan_magang_foreign")
-    @@index([batch])
     @@map("lamaran_magang")
 }
 
@@ -171,7 +168,6 @@ model Batch {
     created_at      DateTime         @default(now())
     updated_at      DateTime         @updatedAt
     lowongan_magang LowonganMagang[]
-    lamaranMagangs  LamaranMagang[]
 
     @@index([is_active])
     @@index([batch_number])

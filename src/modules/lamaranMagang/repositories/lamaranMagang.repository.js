@@ -37,15 +37,18 @@ class LamaranMagangRepository {
           select: { nama_depan: true, nama_belakang: true },
         },
         lowongan_magang: {
-          select: { posisi: true, kelompok_peminatan: true },
-        },
-        batch_data: {
           select: {
-            id: true,
-            batch_number: true,
-            is_active: true,
-          }
-        }
+            posisi: true,
+            kelompok_peminatan: true,
+            batch: {
+              select: {
+                id: true,
+                batch_number: true,
+                is_active: true,
+              },
+            },
+          },
+        },
       },
     });
 
@@ -93,15 +96,15 @@ class LamaranMagangRepository {
         lowongan_magang: {
           select: {
             posisi: true,
+            batch: {
+              select: {
+                id: true,
+                batch_number: true,
+                is_active: true,
+              },
+            },
           },
         },
-        batch_data: {
-          select: {
-            id: true,
-            batch_number: true,
-            is_active: true,
-          }
-        }
       },
     });
   }
@@ -135,14 +138,17 @@ class LamaranMagangRepository {
       where: { id: parseInt(idLamaran) },
       include: {
         mahasiswa: true,
-        lowongan_magang: true,
-        batch_data: {
-          select: {
-            id: true,
-            batch_number: true,
-            is_active: true,
-          }
-        }
+        lowongan_magang: {
+          include: {
+            batch: {
+              select: {
+                id: true,
+                batch_number: true,
+                is_active: true,
+              },
+            },
+          },
+        },
       },
     });
   }
@@ -295,7 +301,7 @@ class LamaranMagangRepository {
     let where = {};
 
     if (query && query.batch) {
-      where.batch = parseInt(query.batch);
+      where.lowongan_magang = { id_batch: parseInt(query.batch) };
     }
 
     const [total, diterima, ditolak, diproses] = await Promise.all([
@@ -312,7 +318,12 @@ class LamaranMagangRepository {
     let where = {};
 
     if (query && query.batch) {
-      where.batch = parseInt(query.batch);
+      // groupBy dengan filter relasi error di MySQL (kolom id ambigu), jadi filter lewat id lowongan
+      const lowonganList = await prisma.lowonganMagang.findMany({
+        where: { id_batch: parseInt(query.batch) },
+        select: { id: true },
+      });
+      where.id_lowongan_magang = { in: lowonganList.map((lowongan) => lowongan.id) };
     }
 
     const data = await prisma.lamaranMagang.groupBy({
@@ -362,7 +373,7 @@ class LamaranMagangRepository {
 
     // Note : Menggunakan Raw Query karena Prisma ngga dukung join yang kompleks (lebih mudah juga :b)
     const whereClause = query.batch
-      ? Prisma.sql`WHERE lm.batch = ${parseInt(query.batch)}`
+      ? Prisma.sql`WHERE lo.id_batch = ${parseInt(query.batch)}`
       : Prisma.sql``;
 
     const data = await prisma.$queryRaw`
@@ -374,6 +385,7 @@ class LamaranMagangRepository {
         SUM(lm.status = 'diproses') as diproses
     FROM lamaran_magang lm
     JOIN mahasiswa m ON lm.id_mahasiswa = m.id
+    JOIN lowongan_magang lo ON lm.id_lowongan_magang = lo.id
     ${whereClause}
     GROUP BY m.negara
     ORDER BY total DESC
@@ -390,7 +402,7 @@ class LamaranMagangRepository {
 
   async getStatisticsByUniversity({ query }) {
     const whereClause = query.batch
-      ? Prisma.sql`WHERE lm.batch = ${parseInt(query.batch)}`
+      ? Prisma.sql`WHERE lo.id_batch = ${parseInt(query.batch)}`
       : Prisma.sql``;
 
     const data = await prisma.$queryRaw`
@@ -402,6 +414,7 @@ class LamaranMagangRepository {
         SUM(lm.status = 'diproses') as diproses
     FROM lamaran_magang lm
     JOIN mahasiswa m ON lm.id_mahasiswa = m.id
+    JOIN lowongan_magang lo ON lm.id_lowongan_magang = lo.id
     ${whereClause}
     GROUP BY m.universitas
     ORDER BY total DESC
