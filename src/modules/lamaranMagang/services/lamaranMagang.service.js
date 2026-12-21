@@ -34,8 +34,6 @@ class LamaranMagangService {
         return error(new NotFoundError("Lowongan Magang Tidak Ditemukan"));
       }
 
-      const batchId = lowonganMagang.batch?.id || null;
-
       const existingMahasiswa = await mahasiswaRepository.findByEmail(
         mahasiswaFormData.email,
       );
@@ -59,7 +57,6 @@ class LamaranMagangService {
         const lamaranData = {
           id_mahasiswa: existingMahasiswa.id,
           id_lowongan_magang,
-          batch: batchId,
           status: "diproses",
         };
 
@@ -68,7 +65,6 @@ class LamaranMagangService {
         return data({
           id_mahasiswa: existingMahasiswa.id,
           id_lowongan_magang,
-          batch: batchId,
           status: "diproses",
         });
       }
@@ -101,7 +97,6 @@ class LamaranMagangService {
       const lamaranData = {
         id_mahasiswa,
         id_lowongan_magang,
-        batch: batchId,
         status: "diproses",
       };
 
@@ -112,7 +107,6 @@ class LamaranMagangService {
       return data({
         id_mahasiswa,
         id_lowongan_magang,
-        batch: batchId,
         status: "diproses",
       });
     } catch (err) {
