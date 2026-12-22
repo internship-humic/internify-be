@@ -1,4 +1,4 @@
-const transporter = require('../../../helpers/utils/mail');
+const resend = require('../../../helpers/utils/mail');
 
 const sendConfirmationEmail = async (mahasiswa, lowongan) => {
   try {
@@ -7,7 +7,7 @@ const sendConfirmationEmail = async (mahasiswa, lowongan) => {
     const fullName = `${nama_depan}${nama_belakang ? ' ' + nama_belakang : ''}`;
 
     const mailOptions = {
-      from: process.env.MAIL_USER,
+      from: process.env.RESEND_FROM_EMAIL,
       to: email,
       subject: 'Konfirmasi Penerimaan Lamaran Anda',
       headers: {
@@ -37,7 +37,7 @@ const sendConfirmationEmail = async (mahasiswa, lowongan) => {
       `,
     };
 
-    await transporter.sendMail(mailOptions);
+    const {error} = await resend.emails.send(mailOptions);
   } catch (error) {
     console.error('Error sending confirmation email:', error);
   }
@@ -89,7 +89,7 @@ const sendStatusEmail = async (lamaran, status, generatedPassword = null) => {
       `;
 
     const mailOptions = {
-      from: process.env.MAIL_USER,
+      from: process.env.RESEND_FROM_EMAIL,
       to: email,
       subject,
       headers: {
@@ -108,7 +108,10 @@ const sendStatusEmail = async (lamaran, status, generatedPassword = null) => {
       `,
     };
 
-    await transporter.sendMail(mailOptions);
+    const {error} = await resend.emails.send(mailOptions);
+    if (error) {
+      throw error;
+    }
   } catch (error) {
     console.error('Gagal mengirim email status lamaran:', error);
   }
